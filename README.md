@@ -1,5 +1,9 @@
 # A 30-cell nonobtuse cover of the four-sphere and a 33-part Borsuk bound in dimension seven
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25377648.svg)](https://doi.org/10.5281/zenodo.25377648)
+
+- **Archival Zenodo DOI:** [10.5281/zenodo.25377648](https://doi.org/10.5281/zenodo.25377648)
+
 **Shiwei Chen**
 
 Nanjing Tech University, Nanjing 211816, China

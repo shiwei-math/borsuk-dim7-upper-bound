@@ -21,3 +21,5 @@ preferred-citation:
   year: 2026
   notes: "Preprint dated December 18, 2026."
   license: MIT
+doi: "10.5281/zenodo.25377648"
+repository-code: "https://github.com/shiwei-math/borsuk-dim7-upper-bound"

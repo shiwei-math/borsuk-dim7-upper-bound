@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you cite this preprint or verification code, please use the metadata below."
+title: "A 33-part Borsuk bound in dimension seven, four-dimensional generalized permutahedra, and projector secant covers"
+authors:
+  - family-names: Chen
+    given-names: Shiwei
+    orcid: "https://orcid.org/0009-0001-2523-700X"
+    affiliation: "Nanjing Tech University"
+    email: "zabc@njtech.edu.cn"
+version: "1.0.0"
+date-released: "2026-12-18"
+license: MIT

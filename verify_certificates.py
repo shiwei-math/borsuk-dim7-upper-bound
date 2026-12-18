@@ -6,6 +6,7 @@ Python 3.10 or newer, standard library only. Coordinates in the code start at 0.
 if not __debug__:
     raise SystemExit("Refusing to run with -O (assertions disabled).")
 
+import random
 import sys
 from fractions import Fraction as F
 from itertools import combinations, product
@@ -23,6 +24,10 @@ EXPECTED = {
         "section_rays": 8106,
         "section_pairs": 2380326,
         "bounds_d7": (33, 32),
+    },
+    "COVERAGE_SAMPLE": {
+        "points": 5000,
+        "distinct_cells_hit": 30,
     },
     "THREE_CAP": {
         "quartic": (1, 26, -223, 280, 784),
@@ -156,7 +161,153 @@ def verify_parity_section(mutate):
         "section_rays": section_rays,
         "section_pairs": section_pairs,
         "bounds_d7": (len(cells) + 3, len(cells) + 2),
-    }
+    }, cells
+
+
+def _decompose_balanced(b):
+    """Express nonnegative b with 2*max(b) <= sum(b) as sum of pair indicators e_i+e_j."""
+    v = [F(x) for x in b]
+    coeffs = {}
+    while True:
+        nz = [i for i, val in enumerate(v) if val > 0]
+        if not nz:
+            return coeffs
+        total = sum(v)
+        assert len(nz) >= 2 and 2 * max(v) <= total
+        nz.sort(key=lambda i: (-v[i], i))
+        i, j = nz[0], nz[1]
+        if len(nz) == 2:
+            step = v[i]
+            assert v[j] == step
+        else:
+            k = nz[2]
+            # Keep 2*max <= total after removing step*(e_i + e_j):
+            # remaining sum is total - 2*step, third entry is v[k], so require 2*v[k] <= total - 2*step.
+            step = min(v[j], (total - 2 * v[k]) / 2)
+        assert step > 0
+        pair = (min(i, j), max(i, j))
+        coeffs[pair] = coeffs.get(pair, F(0)) + step
+        v[i] -= step
+        v[j] -= step
+        assert v[i] >= 0 and v[j] >= 0
+
+
+def verify_coverage_sample(cells):
+    """Reconstruct 5,000 seeded generic integer points of H using Section 2's exact rule."""
+    rng = random.Random(20261218)
+    e = [tuple(int(i == j) for j in range(6)) for i in range(6)]
+    hit = set()
+    points = 0
+    while points < 5000:
+        x1 = rng.randint(-10000, 10000)
+        x2 = rng.randint(-10000, 10000)
+        x0 = -(x1 + x2)
+        x3 = rng.randint(-10000, 10000)
+        x4 = rng.randint(-10000, 10000)
+        x5 = rng.randint(-10000, 10000)
+        x = (x0, x1, x2, x3, x4, x5)
+        abs_x = [abs(v) for v in x]
+        if 0 in abs_x or len(set(abs_x)) < 6:
+            continue
+        assert sum(x[:3]) == 0
+        s = tuple(1 if v > 0 else -1 for v in x)
+        a = min(abs_x)
+        j_min = abs_x.index(a)
+        B = [sum(abs_x) - abs_x[i] for i in range(6)]
+        even = prod(s) == 1
+
+        axis_idx = None
+        for i in range(6):
+            if (even and abs_x[i] >= B[i]) or ((not even) and abs_x[i] >= B[i] - 3 * a):
+                axis_idx = i
+                break
+
+        recon = [F(0)] * 6
+        if axis_idx is not None:
+            assert axis_idx >= 3
+            label = (axis_idx, s[axis_idx])
+            rays = cells[label]
+            si = s[axis_idx]
+            y = [si * v for v in x]
+            assert y[axis_idx] > 0
+            if not even:
+                # Odd axis remainder: subtract a * (e_i + sigma_odd)
+                odd_vec = tuple(1 if k == axis_idx else s[k] * si for k in range(6))
+                g = tuple(si * ((2 if k == axis_idx else odd_vec[k])) for k in range(6))
+                assert g in rays
+                for k in range(6):
+                    recon[k] += F(a) * g[k]
+                y = [y[k] - a * (2 if k == axis_idx else odd_vec[k]) for k in range(6)]
+            # Now y[axis_idx] >= sum_{k != axis_idx} |y[k]|
+            rem = y[axis_idx] - sum(abs(y[k]) for k in range(6) if k != axis_idx)
+            assert rem >= 0
+            g_axis = scaled(si, e[axis_idx])
+            assert g_axis in rays
+            for k in range(6):
+                recon[k] += F(rem) * g_axis[k]
+            for k in range(6):
+                if k != axis_idx and y[k] != 0:
+                    tk = 1 if y[k] > 0 else -1
+                    g_pair = add(scaled(si, e[axis_idx]), scaled(si * tk, e[k]))
+                    assert g_pair in rays
+                    for m in range(6):
+                        recon[m] += F(abs(y[k])) * g_pair[m]
+        else:
+            if even:
+                w = s
+                label = w
+                rays = cells[label]
+                b = [abs_x[k] for k in range(6)]
+                # Even word: already balanced (no axis test fired => 2*max(b) < sum(b))
+                pair_coeffs = _decompose_balanced(b)
+                for (i, j), c in pair_coeffs.items():
+                    g = add(scaled(w[i], e[i]), scaled(w[j], e[j]))
+                    assert g in rays
+                    for m in range(6):
+                        recon[m] += c * g[m]
+            else:
+                w = add(s, scaled(-2 * s[j_min], e[j_min]))
+                label = w
+                rays = cells[label]
+                # Express in coordinates scaled by w: y_k = w_k x_k => y[j_min] = -a, others = abs_x[k] >= a
+                b = [0 if k == j_min else abs_x[k] - a for k in range(6)]
+                # Subtract a * q_j where q_j = s (flipped w at j_min)
+                assert s in rays
+                tot_b = sum(b)
+                max_b = max(b)
+                if 2 * max_b <= tot_b:
+                    # Balanced case: a * s + pair sums
+                    for m in range(6):
+                        recon[m] += F(a) * s[m]
+                    pair_coeffs = _decompose_balanced(b)
+                    for (i, j), c in pair_coeffs.items():
+                        g = add(scaled(w[i], e[i]), scaled(w[j], e[j]))
+                        assert g in rays
+                        for m in range(6):
+                            recon[m] += c * g[m]
+                else:
+                    i_exc = b.index(max_b)
+                    E = 2 * max_b - tot_b
+                    assert 0 < E < a
+                    g_inc = add(s, scaled(w[i_exc], e[i_exc]))
+                    assert g_inc in rays
+                    for m in range(6):
+                        recon[m] += F(E) * g_inc[m] + F(a - E) * s[m]
+                    b[i_exc] -= E
+                    assert 2 * max(b) == sum(b)
+                    pair_coeffs = _decompose_balanced(b)
+                    for (i, j), c in pair_coeffs.items():
+                        g = add(scaled(w[i], e[i]), scaled(w[j], e[j]))
+                        assert g in rays
+                        for m in range(6):
+                            recon[m] += c * g[m]
+
+        assert tuple(recon) == tuple(F(v) for v in x), ("reconstruction mismatch", x, label, recon)
+        hit.add(label)
+        points += 1
+
+    assert len(hit) == 30
+    return {"points": points, "distinct_cells_hit": len(hit)}
 
 
 def verify_three_cap_polynomial():
@@ -217,8 +368,10 @@ def main():
         print("usage: python -B verify_certificates.py [--mutate]", file=sys.stderr)
         return 2
 
+    parity_summary, cells = verify_parity_section(mutate=bool(args))
     results = {
-        "PARITY_SECTION": verify_parity_section(mutate=bool(args)),
+        "PARITY_SECTION": parity_summary,
+        "COVERAGE_SAMPLE": verify_coverage_sample(cells),
         "THREE_CAP": verify_three_cap_polynomial(),
     }
     assert results == EXPECTED, ("unexpected certificate values", results, EXPECTED)

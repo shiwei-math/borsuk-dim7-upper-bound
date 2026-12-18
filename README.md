@@ -1,31 +1,43 @@
-# A 33-Part Borsuk Bound in Dimension Seven, Four-Dimensional Generalized Permutahedra, and Projector Secant Covers
+# A 30-cell nonobtuse cover of the four-sphere and a 33-part Borsuk bound in dimension seven
 
-**Author:** Shiwei Chen (Nanjing Tech University)  
-**ORCID:** [0009-0001-2523-700X](https://orcid.org/0009-0001-2523-700X)  
-**Contact:** `zabc@njtech.edu.cn`
+**Shiwei Chen**
 
-## Overview
+Nanjing Tech University, Nanjing 211816, China
 
-This repository contains the manuscript (`main.tex` / `main.pdf`) and exact rational/integer verification companion (`verify_certificates.py`) for the following results on Borsuk's covering problem in dimensions $4 \le d \le 8$:
+[zabc@njtech.edu.cn](mailto:zabc@njtech.edu.cn) · [ORCID 0009-0001-2523-700X](https://orcid.org/0009-0001-2523-700X)
 
-1. **Seven-dimensional universal upper bound:** A $30$-cell closed nonobtuse cover of $S^4$ obtained via the hyperplane section $H = \{x \in \mathbb{R}^6 : x_1 + x_2 + x_3 = 0\}$ ($N_5 \le 30$), yielding $b(7) \le 33$ for all bounded subsets of $\mathbb{R}^7$ and $b(K) \le 32$ in the diametral-contact case.
-2. **Four-dimensional generalized permutahedra:** Every Minkowski sum $P + A \subset \mathbb{R}^4$, where $P$ is an invertible affine image of a full-dimensional $4$-dimensional generalized permutahedron and $A$ is any nonempty compact set, admits a strict $5$-part cover with an explicit diameter gap.
-3. **Bent-cut contact criterion:** A two-contact criterion guaranteeing $b(K) \le N_{d-2} + 2$ without imposing upper bounds on diameter midpoints.
-4. **Linear deformations of the real four-state projector set:** Every linear image $\mathcal{X} = \{L(P_x - I/4)\}$ with $\frac{1}{2}\operatorname{diam}(\mathcal{X})^2 < \|L\|_{\mathrm{op}}^2$ (and its convex hull) admits a strict $9$-cover, improving to $7$ parts when the isotropic quartic vanishes identically.
-5. **Static coloring obstruction:** No fixed $5$-coloring of the $4$-dimensional Jung ball $B^4(\sqrt{2/5})$ strictly covers all countable compact diameter-$1$ subsets.
+[Preprint (PDF)](main.pdf) · [LaTeX source](main.tex) · [Exact checks](verify_certificates.py) · [Citation](CITATION.cff)
 
-## Verification
+Manuscript dated December 18, 2026 · MSC 2020 52A20, 52C17
 
-Run the exact verification script (Python 3.10+, standard library only, zero floating-point arithmetic):
+## Result
 
-```bash
-python verify_certificates.py
-```
+**COMPLETE PROOF** in the manuscript. Let $N_m$ be the least number of closed sets covering the unit sphere $S^{m-1}$ such that any two points in the same set have nonnegative inner product. Section 2 obtains $N_5\le 30$ by restricting a six-dimensional parity construction to $x_1+x_2+x_3=0$. Six signed axes and 24 even sign words suffice.
 
-## Building the PDF
+Every bounded set $K\subset\mathbb R^7$ of positive diameter $D$ admits a partition into at most **33 parts** of diameter strictly less than $D$. **32 parts** suffice if two points of the closure of $K$ on the minimum enclosing sphere are at distance $D$.
 
-```bash
-tectonic main.tex
-```
+The comparison is with [NerimoZ, December 13, 2026, §§1–6](https://github.com/NerimoZ/borsuk-two-contacts/blob/600b85e3ec883ebe7966b2624caccee198c6cb90/two_contacts.tex). That paper gives 35 and 34 parts using 32 orthants. It supplies the parity assignment, generator argument and two-contact method, including the rotation and tilt. Appendix A gives the full reduction for the 30 section cones.
 
-or with any standard `pdflatex` distribution (`pdflatex main.tex`).
+## Reproduce the checks
+
+Use Python 3.10 or later with the standard library. The following commands were tested with Python 3.14.4. Only the first prints a success summary.
+
+| Command | Exit | Expected result |
+| --- | ---: | --- |
+| `python -B verify_certificates.py` | 0 | Both groups match `EXPECTED` |
+| `python -B -O verify_certificates.py` | 1 | The startup guard refuses disabled assertions |
+| `python -B verify_certificates.py --mutate` | 1 | Reversing $e_4$ gives `AssertionError` for a generator product of $-2$ in cell `(3, 1)` (zero-based indexing) |
+| `python -B verify_certificates.py --unknown-flag` | 2 | The command line is rejected |
+
+- `PARITY_SECTION` checks 240 sign and minimum patterns, 96 odd-parity axis memberships and 66,798 ordered ambient generator products. After the hyperplane cut it checks 2,380,326 ordered products among 8,106 rays counted across the 30 cells. Redundant generators are allowed.
+- `THREE_CAP` verifies the quartic, the five transformed coefficients $(64/49,64/21,464/441,608/189,400/81)$ and the rational bounds used in the side cuts.
+
+All arithmetic is integral or rational. The manuscript proves coverage including boundary points, the estimates over continuous parameter ranges, the simultaneous rotation, and the limiting and compactness arguments for strict diameter reduction.
+
+## Build and cite
+
+Run `tectonic main.tex` (tested with Tectonic 0.17.0). With a standard pdfLaTeX installation, run `pdflatex main.tex` at least twice to resolve cross-references.
+
+[SHA256SUMS.txt](SHA256SUMS.txt) records the exact files in this version. Run `sha256sum -c SHA256SUMS.txt` where available before rebuilding. A new PDF may have a different creation timestamp.
+
+Please cite the preprint using [CITATION.cff](CITATION.cff). The [MIT license](LICENSE) covers the manuscript source, PDF and verification code.

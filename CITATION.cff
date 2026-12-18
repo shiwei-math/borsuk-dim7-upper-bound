@@ -1,12 +1,23 @@
 cff-version: 1.2.0
-message: "If you cite this preprint or verification code, please use the metadata below."
-title: "A 33-part Borsuk bound in dimension seven, four-dimensional generalized permutahedra, and projector secant covers"
+message: "Please cite the preprint in preferred-citation when using the paper or its verification code."
+type: software
+title: "A 30-cell nonobtuse cover of the four-sphere and a 33-part Borsuk bound in dimension seven"
 authors:
   - family-names: Chen
     given-names: Shiwei
-    orcid: "https://orcid.org/0009-0001-2523-700X"
-    affiliation: "Nanjing Tech University"
+    affiliation: "Nanjing Tech University, Nanjing 211816, China"
     email: "zabc@njtech.edu.cn"
-version: "1.0.0"
-date-released: "2026-12-18"
+    orcid: "https://orcid.org/0009-0001-2523-700X"
 license: MIT
+preferred-citation:
+  type: unpublished
+  title: "A 30-cell nonobtuse cover of the four-sphere and a 33-part Borsuk bound in dimension seven"
+  authors:
+    - family-names: Chen
+      given-names: Shiwei
+      affiliation: "Nanjing Tech University, Nanjing 211816, China"
+      email: "zabc@njtech.edu.cn"
+      orcid: "https://orcid.org/0009-0001-2523-700X"
+  year: 2026
+  notes: "Preprint dated December 18, 2026."
+  license: MIT

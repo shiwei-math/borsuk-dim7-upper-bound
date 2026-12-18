@@ -1,559 +1,673 @@
 \documentclass[11pt,reqno]{amsart}
-
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{microtype}
+\usepackage[a4paper,margin=29mm]{geometry}
+\usepackage{amssymb,microtype}
 \usepackage[hidelinks]{hyperref}
 
-\usepackage[margin=1.1in]{geometry}
-
-\numberwithin{equation}{section}
-
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\newtheorem{example}[theorem]{Example}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-
+\hypersetup{
+  pdftitle={A 30-cell nonobtuse cover of the four-sphere and a 33-part Borsuk bound in dimension seven},
+  pdfauthor={Shiwei Chen},
+  pdfsubject={Metric geometry, MSC 2020 52A20, 52C17}
+}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\C}{\mathbb{C}}
-\newcommand{\RP}{\mathbb{R}\mathrm{P}}
-\newcommand{\Sym}{\operatorname{Sym}}
-\newcommand{\conv}{\operatorname{conv}}
-\newcommand{\diam}{\operatorname{diam}}
-\newcommand{\tr}{\operatorname{tr}}
-\newcommand{\im}{\operatorname{im}}
-\newcommand{\sgn}{\operatorname{sgn}}
-\newcommand{\pos}{\operatorname{pos}}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\pos}{pos}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\SO}{SO}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
 
-\title[Borsuk partitions in dimensions four through eight]{A 33-part Borsuk bound in dimension seven, four-dimensional generalized permutahedra, and projector secant covers}
-
+\title[A nonobtuse cover and a Borsuk bound in dimension seven]{A 30-cell nonobtuse cover of the four-sphere and a 33-part Borsuk bound in dimension seven}
 \author{Shiwei Chen}
 \address{Nanjing Tech University, Nanjing 211816, China}
 \email{zabc@njtech.edu.cn}
-\thanks{ORCID: \href{https://orcid.org/0009-0001-2523-700X}{0009-0001-2523-700X}.}
-
-\subjclass[2020]{Primary 52A20, 52A35; Secondary 52B11, 52C17}
-\keywords{Borsuk's problem, nonobtuse spherical covers, generalized permutahedra, minimum enclosing ball, real projective projectors}
+\thanks{ORCID \href{https://orcid.org/0009-0001-2523-700X}{0009-0001-2523-700X}}
 \date{December 18, 2026}
+\subjclass[2020]{52A20, 52C17}
+\keywords{Borsuk's problem, nonobtuse spherical cover, minimum enclosing ball}
 
 \begin{document}
 
 \begin{abstract}
-Let $b(d)$ denote the smallest integer such that every bounded subset of $\R^d$ of positive diameter can be partitioned into at most $b(d)$ parts of strictly smaller diameter. We first construct a closed nonobtuse cover of $S^4$ by $30$ cells as a five-dimensional hyperplane section of a six-dimensional parity cover, proving $N_5 \le 30$. Combined with the two-contact covering framework of NerimoZ, this improves the universal seven-dimensional bound to $b(7) \le 33$, and gives $b(K) \le 32$ whenever the minimum enclosing sphere admits a diametral contact pair. We then establish three complementary results in dimensions four through eight: (i) every Minkowski sum $P+A$ in $\R^4$, where $P$ is an invertible affine image of a full-dimensional generalized permutahedron and $A$ is any nonempty compact set, admits a strict five-part cover with an explicit diameter gap; (ii) a two-contact bent-cut criterion giving $N_{d-2}+2$ strict parts without bounding diameter midpoints; (iii) a nine-part (and in the vanishing-quartic branch, seven-part) strict cover for every linear image of the full real four-state projector set whose secant norm is strictly below the operator norm; and (iv) an obstruction proving that no fixed five-coloring of the four-dimensional Jung ball $B^4(\sqrt{2/5})$ strictly covers all countable compact diameter-one subsets. All finite algebraic and combinatorial certificates are checked in exact rational arithmetic by an accompanying Python script.
+We cover the unit four-sphere by 30 closed sets, each with nonnegative
+inner products between all its points. The section $x_1+x_2+x_3=0$ of a
+six-dimensional parity construction needs only six signed axes and 24
+even sign words. By the two-contact argument of NerimoZ, every bounded
+set of positive diameter in $\R^7$ can therefore be partitioned into at
+most 33 parts of strictly smaller diameter. If two points of its closure
+on the minimum enclosing sphere realize the diameter, 32 parts suffice.
 \end{abstract}
 
 \maketitle
 
-\section{Introduction and main results}
+\section{Borsuk partitions in dimension seven}
 
-For a bounded subset $K \subset \R^d$ of diameter $D = \diam(K) > 0$, let $b(K)$ denote the least integer $k$ for which $K$ can be covered by $k$ subsets each of diameter strictly less than $D$, and put $b(d) = \sup_K b(K)$. In finite-dimensional Euclidean space one may replace $K$ and each part of a strict cover by their closures, and overlaps may be removed arbitrarily once a cover is constructed. Borsuk~\cite{Borsuk1933} asked whether $b(d) = d+1$ for all $d \ge 1$. While affirmative for $d \le 3$, the conjecture fails in high dimensions~\cite{KahnKalai1993}, with finite counterexamples now known down to dimension $64$~\cite{Bondarenko2014,JenrichBrouwer2014}, and a compact infinite counterexample recently constructed in dimension $9$ from rank-one real symmetric projectors~\cite{OpenAI2026}. Thus the open range for Borsuk's problem is $4 \le d \le 8$.
+For a bounded set $K\subset\R^d$ with $D=\diam K>0$, let $b(K)$ be the
+least number of parts in a partition of $K$ into sets of diameter less
+than $D$. Write $b(d)=\sup_K b(K)$. Borsuk~\cite{Borsuk} asked whether
+$d+1$ parts always suffice. A \emph{contact} of $K$ is a point of
+$\overline K$ on the boundary of its minimum enclosing ball. All balls
+are closed. A \emph{diametral contact pair} consists of two contacts at
+distance $D$.
 
-For decades the general upper bound in low dimensions stood at Lassak's $b(d) \le 2^{d-1}+1$~\cite{Lassak1982}, giving $b(7) \le 65$. Recent work has lowered the bounds sharply in dimensions $4$ through $8$: Arman, Bondarenko, Prymak, and Radchenko~\cite{ABPR2026} proved $b(4) \le 7$; Chalmers~\cite{Chalmers2026} proved $b(4) \le 6$; Tolmachev~\cite{Tolmachev2026} proved $b(5) \le 12$, $b(6) \le 31$, $b(7) \le 45$, and $b(8) \le 89$; Pullagurla~\cite{Pullagurla2026} improved $b(6) \le 28$; Petkov~\cite{Petkov2026} obtained $b(6) \le 27$ and $b(8) \le 79$ with explicit contraction factors; and NerimoZ~\cite{NerimoZ2026} proved the two-contact theorem $b(d) \le N_{d-2}+3$ for $4 \le d \le 8$ (with $N_{d-2}+2$ when two enclosing contacts realize the diameter), where $N_m$ is the minimum size of a closed cover of $S^{m-1} \subset \R^m$ whose cells are \emph{nonobtuse}, meaning $x \cdot y \ge 0$ for all $x,y$ in the same cell. Using the $32$ coordinate orthants of $\R^5$ ($N_5 \le 32$), NerimoZ obtained $b(7) \le 35$ (and $34$ in the diametral-contact case).
+For $m\ge1$, let $N_m$ be the least $k$ for which the unit sphere
+$S^{m-1}\subset\R^m$ is the union of $k$ closed cells
+$C_i\subset S^{m-1}$, each \emph{nonobtuse} in the sense that
+$x\cdot y\ge0$ for every $x,y\in C_i$.
 
-Our first main theorem breaks the orthant barrier $2^5 = 32$ on $S^4$, thereby improving the universal seven-dimensional Borsuk bound by two parts.
-
-\begin{theorem}\label{thm:b7}
-One has $N_5 \le 30$. Consequently, every bounded set $K \subset \R^7$ of positive diameter satisfies
-\[
-  b(K) \le 33,
-\]
-and $b(K) \le 32$ whenever the minimum enclosing sphere of $\overline{K}$ contains two points of $\overline{K}$ at distance $\diam(K)$.
+\begin{theorem}\label{thm:main}
+One has $N_5\le30$ and hence $b(7)\le33$. If a bounded set
+$K\subset\R^7$ of positive diameter has a diametral contact pair,
+then $b(K)\le32$.
 \end{theorem}
 
-The key construction is a section of the six-dimensional parity cover of Tolmachev and NerimoZ by the five-dimensional hyperplane $H = \{x \in \R^6 : x_1+x_2+x_3 = 0\}$. Of the $44$ ambient cells, $14$ become redundant on $H$, leaving $6$ signed coordinate axes and $24$ even sign words whose cones remain finitely generated and nonobtuse after intersection with $H$. For completeness, Section~\ref{sec:b7} also includes a self-contained proof of the seven-dimensional two-contact reduction with all constants specialized to $d=7$.
+The link between the two bounds is NerimoZ's two-contact theorem
+\cite[theorem on p.~1, \S\S1--6 and Appendix~A]{NerimoZ}.
+In dimension seven it gives
+$N_5+3$ parts in general and $N_5+2$ in the diametral contact case.
+In the version of December~13, 2026, NerimoZ uses the 32 orthants
+of $\R^5$ to obtain 35 and 34 parts, respectively. We save two parts in each case
+by changing the transverse cover. Section~\ref{sec:section} constructs
+it, and Appendix~\ref{sec:contacts} gives the full argument for these
+cones, including the rotation and tilt needed for strictness.
 
-Our remaining theorems address four structural aspects of the open dimensions $4 \le d \le 8$.
+Tolmachev~\cite[Proposition~5.2 and Theorem~2]{Tolmachev} obtained
+$b(7)\le45$ using 44 labels in six coordinates. His separate cover
+of $S^4$ by 30 cells \cite[Proposition~5.3]{Tolmachev} guarantees an
+inner product of at least $-3/40$, which alone does not imply
+nonobtuseness. Here we use his six-coordinate labels with the parity
+assignment and generators of NerimoZ~\cite[\S\S5--6]{NerimoZ}.
 
-First, in dimension four, let $\rho = R^2/D^2$, where $R$ is the radius of the minimum enclosing ball of $K$ (so $R^2/D^2 \le 2/5$ by Jung's theorem). Recent sufficient conditions for $b(K) \le 5$ cover the exterior ranges $\rho \le 0.30936$~\cite{Cheng2026} and $\rho \ge 0.36635$~\cite{Xiang2026}. We establish a sharp five-part cover theorem for a broad non-symmetric, nonpolytopal, nonsmooth class intersecting the open middle window $(0.30936, 0.36635)$.
+In dimension four, Arman et al.~\cite{Arman} obtained seven parts,
+and Chalmers~\cite{Chalmers} and Tolmachev~\cite{Tolmachev} independently
+obtained six. For five parts under restrictions on the circumradius,
+see \cite{Cheng,Xiang}. In dimension six, Pullagurla~\cite{Pullagurla}
+obtained 28 parts. Petkov~\cite{Petkov} gives an explicit squared
+diameter factor $9999/10000$ with 27 and 79 parts in dimensions six
+and eight, respectively. The corresponding counts in \cite{NerimoZ}
+are 19 and 47, without an explicit factor. Our estimates likewise
+concern the number of parts.
 
-\begin{theorem}\label{thm:permutahedron}
-Let $v_1,\dots,v_5 \in \R^4$ be affinely independent, let $P \subset \R^4$ be a full-dimensional polytope whose every edge is parallel to $v_j - v_i$ for some $i \ne j$ (equivalently, an invertible affine image of a full-dimensional four-dimensional generalized permutahedron), and let $A \subset \R^4$ be any nonempty compact set. Put $K = P + A$ and $D = \diam(K)$. If $\tau > 0$ is the smallest scalar appearing in an edge displacement $\lambda(v_j-v_i)$ of $P$ and $m = \min_{i \ne j}\|v_i-v_j\|$, then $K$ (and every subset $X \subset K$ with $\diam(X) = D$) admits a cover by five compact sets each of squared diameter at most $D^2 - (\tau m / 20)^2$.
-\end{theorem}
+\section{The hyperplane section}\label{sec:section}
 
-The proof combines a parallel-shift diameter gap with a directed Hamilton cycle lemma on the vertex normal fan of $P$, established via an exact finite backtracking refutation over the $4{,}231$ strict labeled posets on five elements subject to the $80$ submodular wall-consistency conditions.
+Put $h(x)=x_1+x_2+x_3$, $H=\ker h\subset\R^6$ and $S_H=H\cap S^5$.
+With its induced metric $H$ is Euclidean five-space. A sign word
+$\omega\in\{-1,1\}^6$ is \emph{even} if $\prod_i\omega_i=1$ and
+\emph{odd} otherwise. It is \emph{mixed} in the first triple if
+$\omega_1,\omega_2,\omega_3$ are not all equal.
 
-Second, we give a general two-contact bent-cut criterion that uses only $N_{d-2}+2$ parts without imposing any additional upper bound on the norms of diameter midpoints.
-
-\begin{theorem}\label{thm:bent}
-Let $K \subset \R^d$ be compact with minimum enclosing ball $B(0,1)$ and diameter $D = \sqrt{2+2\alpha}$ ($0 < \alpha < 1$). Suppose no two points of $K \cap S^{d-1}$ lie at distance $D$, and suppose $p,q \in K \cap S^{d-1}$ satisfy $p \cdot q = -a$ with $0 < a < \alpha$. Put $r = \sqrt{(1-a)/2}$, $s = \sqrt{(1+a)/2}$, and $T = \sqrt{(1-\alpha)/2}$. If there exists $c \in (0,r)$ such that
-\begin{equation}\label{eq:bent-cond}
-  F \coloneqq \frac{\alpha + rc}{s} \in [T, s), \qquad F^2 \le \alpha + c^2, \qquad c^2 + 2F^2 \ge 1,
-\end{equation}
-then $b(K) \le N_{d-2} + 2$.
-\end{theorem}
-
-Third, motivated by the nine-dimensional counterexample consisting of the full real four-state projector set $\{P_x - I/4 : [x] \in \RP^3\} \subset \Sym_4^0(\R) \cong \R^9$~\cite{OpenAI2026}, we analyze arbitrary non-isometric linear deformations of this set.
-
-\begin{theorem}\label{thm:projectors}
-Let $V = \Sym_4^0(\R)$ equipped with the Frobenius inner product, let $P_x = xx^\top$ for unit vectors $x \in \R^4$, and let $L \colon V \to \R^d$ be a nonzero linear map. Set $\mathcal{X} = \{L(P_x - I/4) : [x] \in \RP^3\}$ and $Q = \frac{1}{2}\diam(\mathcal{X})^2$. If $Q < \|L\|_{\mathrm{op}}^2$, then both $\mathcal{X}$ and $\conv(\mathcal{X})$ admit a strict cover by nine compact sets; moreover, if the complexified quartic $f(z) = Q\tr((zz^\top)^2) - \langle L(zz^\top), L(zz^\top) \rangle$ vanishes identically on the isotropic quadric $\{z \in \C^4 : z^\top z = 0\}$, then seven strict parts suffice.
-\end{theorem}
-
-Finally, we rule out any universal static five-coloring of the four-dimensional Jung ball.
-
-\begin{theorem}\label{thm:static}
-For every function $c \colon B^4(\sqrt{2/5}) \to \{1,2,3,4,5\}$ (with no measurability or topological regularity assumed), there exists a countable compact subset $K \subset S^3(\sqrt{2/5})$ of diameter $1$ such that some color class $K \cap c^{-1}(k)$ also has diameter $1$.
-\end{theorem}
-
-Throughout, all finite algebraic and combinatorial checks (the $30$-cell nonobtuse generator matrices, the rational polynomial certificates for Theorem~\ref{thm:b7}, the $80$-wall backtracking proof of Lemma~\ref{lem:cycle}, and the explicit test families) are reproduced in pure exact integer and rational arithmetic by the standalone script \texttt{verify\_certificates.py} accompanying this manuscript.
-
-\section{A 30-cell nonobtuse cover of $S^4$ and $b(7) \le 33$}\label{sec:b7}
-
-\subsection{The five-dimensional hyperplane section}
-
-Consider the five-dimensional linear subspace
-\[
-  H = \{x \in \R^6 : x_1 + x_2 + x_3 = 0\}
-\]
-with its induced Euclidean metric, so $S_H = H \cap S^5$ is isometric to $S^4$. Starting from the six-dimensional parity labeling of Tolmachev~\cite{Tolmachev2026} and NerimoZ~\cite{NerimoZ2026}, retain exactly $30$ labels:
-\begin{itemize}[leftmargin=2em]
-  \item the $6$ signed coordinate axes $(i, s)$ with $i \in \{4,5,6\}$ and $s \in \{-1, 1\}$;
-  \item the $24$ even sign words $w \in \{-1,1\}^6$ ($\prod_{k=1}^6 w_k = +1$) whose first three signs $(w_1,w_2,w_3)$ are not all equal.
-\end{itemize}
-
-\begin{proposition}\label{prop:N5}
-The unit sphere $S_H \cong S^4$ admits a closed nonobtuse cover by $30$ finitely generated polyhedral spherical cells indexed by the $30$ retained labels. Hence $N_5 \le 30$.
+\begin{proposition}\label{prop:section}
+There are 30 finitely generated nonobtuse cones in $H$ whose
+intersections with $S_H$ form a closed cover of $S_H$.
 \end{proposition}
 
 \begin{proof}
-Let $U \subset S_H$ be the set of points $x \in S_H$ with $x_i \ne 0$ for all $i$ and $|x_i| \ne |x_j|$ for all $i \ne j$. Every excluded linear form ($x_i$ or $x_i \pm x_j$) has support of size $1$ or $2$, hence is linearly independent of $x_1+x_2+x_3$. Thus $U$ is open and dense in $S_H$.
+Of the 12 signed axes and 32 even words, keep the axes $(i,\sigma)$
+with $4\le i\le6$ and $\sigma=\pm1$, and the even words mixed in the
+first triple. Each of the six mixed triples has four completions of
+even parity, so we keep $6+24=30$ labels.
 
-For $x \in U$, write $X_i = |x_i|$, $a = \min_{1 \le k \le 6} X_k$, and $B_i = \sum_{j \ne i} X_j$. Call $x$ \emph{even} if $\prod_{k=1}^6 \sgn(x_k) = +1$, and \emph{odd} otherwise. Assign $x$ to a label as follows:
-\begin{itemize}[leftmargin=2em]
-  \item if $x$ is even, assign $x$ to every signed axis $(i, \sgn(x_i))$ satisfying $X_i \ge B_i$, or to its own sign word $\sgn(x)$ if no such $i$ exists;
-  \item if $x$ is odd, assign $x$ to every signed axis $(i, \sgn(x_i))$ satisfying $X_i \ge B_i - 3a$, or, if no such $i$ exists, flip the sign of the unique minimum coordinate $m$ ($X_m = a$) to obtain an even sign word $w$ and assign $x$ to $w$.
-\end{itemize}
+\smallskip
+\noindent\emph{Which labels are needed?}
+First take $x\in S_H$ with all coordinates nonzero and all their
+absolute values distinct. These points are dense, since none of the
+linear forms $x_i$ or $x_i\pm x_j$ for $i\ne j$ is a multiple of $h$.
+Write
+\[
+ \omega_i=\sgn(x_i),\qquad X_i=|x_i|,\qquad
+ a=\min_i X_i,\qquad B_i=\sum_{j\ne i}X_j .
+\]
+Use any axis $(i,\omega_i)$ passing the test
+\[
+ X_i\ge B_i \quad\text{if $\omega$ is even},\qquad
+ X_i\ge B_i-3a \quad\text{if $\omega$ is odd}.
+\]
+If no axis passes, use $\omega$ itself in the even case. In the odd
+case reverse the sign at the unique minimum to get an even word.
 
-We verify that every $x \in U$ receives at least one of the $30$ retained labels. Since all $X_k$ are distinct positive reals, at most one of $X_4, X_5, X_6$ equals $a$, so $X_4+X_5+X_6 > 3a$. For $i \in \{1,2,3\}$ with $\{i,j,k\} = \{1,2,3\}$, the equation $x_1+x_2+x_3 = 0$ yields $X_i \le X_j + X_k$, and therefore
-\[
-  B_i - X_i = (X_j + X_k - X_i) + (X_4 + X_5 + X_6) > 3a > 0,
-\]
-so $X_i < B_i - 3a < B_i$. Hence no $i \in \{1,2,3\}$ can satisfy either axis condition. Moreover, since $x_1+x_2+x_3=0$ and $x_1,x_2,x_3 \ne 0$, the triple $(\sgn(x_1),\sgn(x_2),\sgn(x_3))$ cannot be monochromatic. Its lone-sign index $\ell \in \{1,2,3\}$ satisfies $X_\ell = X_j + X_k > \max(X_j, X_k) \ge a$, so $\ell$ cannot be the minimum index $m$. Thus in the even case $\sgn(x)$ already has mixed first three signs, and in the odd case flipping coordinate $m \ne \ell$ preserves the property that the first three signs are not all equal. Therefore every point of $U$ lies in at least one of the $30$ retained classes.
+For $\{i,j,k\}=\{1,2,3\}$ we have $X_i\le X_j+X_k$, while
+$X_4+X_5+X_6>3a$. Thus $B_i-X_i>3a$ and neither test selects $i$.
+The first triple has both signs. Its lone sign occurs at a coordinate
+whose magnitude equals the sum of the other two magnitudes and
+strictly exceeds each of them. Hence the minimum lies elsewhere.
+Flipping either majority sign leaves the triple mixed, as does
+flipping a sign outside the triple. This proves that the rule uses
+only retained labels, including when an axis test is an equality.
 
-We next show that each retained class is contained in a finitely generated nonobtuse cone in $\R^6$.
+\smallskip
+\noindent\emph{Axis cones.}
+Write $\pos F$ for all nonnegative linear combinations of the finite
+set $F$. For $(i,\sigma)$ put $y=\sigma x$. This isometry preserves
+parity because there are six coordinates, and $y_i=X_i$. In these
+coordinates use the standard basis $(e_i)$ and take the positive hull
+of the $1+10+16$ vectors
+\[
+ e_i,\qquad e_i\pm e_j\ (j\ne i),\qquad
+ 2e_i+\sum_{j\ne i}\epsilon_j e_j
+ \quad\left(\epsilon_j=\pm1,\quad\prod_{j\ne i}\epsilon_j=-1\right).
+\]
+The first two types generate every $y$ with
+$y_i\ge\sum_{j\ne i}|y_j|$. Give $e_i+\sgn(y_j)e_j$ coefficient
+$|y_j|$ for each $y_j\ne0$, $j\ne i$, and give $e_i$ the remaining
+coefficient $y_i-\sum_{j\ne i}|y_j|$. This covers
+the even case. For odd input subtract $a$ times the last vector with
+$\epsilon_j=\sgn(y_j)$. The remainder has $i$th coordinate $X_i-2a$
+and other magnitudes $X_j-a$, with
+\[
+ (X_i-2a)-(B_i-5a)=X_i-B_i+3a\ge0 .
+\]
+Two vectors of the third kind differ in an even number of the five
+signs, at most four. Their product is at least $4+5-8=1$. A signed pair
+has product at least $2-1$ with a vector of the third kind and at least $1-1$
+with another signed pair. Products with $e_i$ are positive.
 
-\smallskip\noindent
-\emph{Signed-axis class $(i,s)$.} Apply the parity-preserving isometry $x \mapsto s x$ (since $(-1)^6 = +1$), so that $x_i > 0$ while the six-sign parity is unchanged. Consider the $27$ generators
+\smallskip
+\noindent\emph{Word cones.}
+For a retained word $w$ put $y_i=w_ix_i$. In these coordinates take
+the positive hull of the $15+6+30$ vectors
 \[
-  e_i, \qquad e_i \pm e_j \ (j \ne i), \qquad 2e_i + \sum_{j \ne i} \epsilon_j e_j \quad \Big(\epsilon_j \in \{-1,1\},\ \prod_{j \ne i}\epsilon_j = -1\Big),
+ e_i+e_k\ (i<k),\qquad
+ q_j=\mathbf 1-2e_j\ (1\le j\le6),\qquad
+ q_j+e_i\ (i\ne j),
 \]
-where the last type has $16$ rays. If $x$ is even and $X_i \ge B_i$, then
-\[
-  x = (X_i - B_i)e_i + \sum_{j \ne i} X_j(e_i + \sgn(x_j)e_j)
-\]
-is a nonnegative combination of the first $11$ generators. If $x$ is odd and $X_i \ge B_i - 3a$, then $\prod_{j \ne i}\sgn(x_j) = -1$; subtracting $a\bigl(2e_i + \sum_{j \ne i}\sgn(x_j)e_j\bigr)$ leaves a vector $y$ with $y_i = X_i - 2a$, $|y_j| = X_j - a \ge 0$ for $j \ne i$, and
-\[
-  y_i - \sum_{j \ne i}|y_j| = (X_i - 2a) - (B_i - 5a) = X_i - B_i + 3a \ge 0,
-\]
-so $y \in \pos\{e_i, e_i \pm e_j\}$. All pairwise inner products among the $27$ generators are nonnegative: any two rays of the third type have equal five-sign product, hence differ in at most four coordinates $j \ne i$, giving inner product at least $2\cdot 2 + 5 - 8 = 1$; all other pairs are immediate.
+where $\mathbf 1$ has all entries one. A pair sum has nonnegative
+product with every generator, since any negative coordinate is $-1$
+and all the other coordinates of that generator are at least one.
+For $j\ne k$, $q_j\cdot q_k=2$, and either optional increment can
+lower the product by at most one. Vectors with the same negative
+position have matching signs.
 
-\smallskip\noindent
-\emph{Even-word class $w$.} Multiplying coordinates by $w$ maps the label to $\mathbf{1} = (1,\dots,1)$. Consider the $51$ generators
-\[
-  e_i + e_k \ (1 \le i < k \le 6), \qquad w_j = \mathbf{1} - 2e_j \ (1 \le j \le 6), \qquad w_j + e_i \ (i \ne j).
-\]
-If $x$ is even with $X_i \le B_i$ for all $i$, then after rescaling to $\sum X_i = 2$ it lies in the polytope $[0,1]^6 \cap \{\sum y_i = 2\}$. Any point with a coordinate in $(0,1)$ has at least two such coordinates and admits a small perturbation $\pm\delta(e_i - e_k)$ inside the polytope, so its extreme points are precisely the $15$ pair sums $e_i + e_k$. If $x$ is odd and its minimum $a = X_j$ was flipped to obtain $w$, then after coordinate multiplication by $w$ we have $x_j = -a$ and $x_k = X_k \ge a$ for $k \ne j$. Put $b = x - a w_j$. Then $b_j = 0$, $b_k = X_k - a \ge 0$ for $k \ne j$, and for every $i \ne j$,
-\[
-  b_i - \sum_{k \ne i} b_k = (X_i - a) - \bigl((B_i - a) - 4a\bigr) = X_i - B_i + 4a < a
-\]
-because the odd axis condition failed at $i$. At most one index $i \ne j$ can have positive excess $E = b_i - \sum_{k \ne i} b_k \in (0,a)$, since the sum of the excesses at two distinct indices is $-2\sum_{k \notin \{i_1,i_2\}} b_k \le 0$. Writing
-\[
-  x = (a - E)w_j + E(w_j + e_i) + (b - E e_i)
-\]
-leaves $b' = b - E e_i \ge 0$ balanced (at $i$ the excess is zero, and at $k \ne i$ we have $b'_k \le b'_i \le \sum_{r \ne k} b'_r$), hence in $\pos\{e_r + e_s\}$. Every pair sum has nonnegative dot product with all $51$ generators; for $j \ne k$, $w_j \cdot w_k = 2$ while each optional $+e_r$ decreases the dot product by at most $1$, giving $(w_j + \delta_1 e_r)\cdot(w_k + \delta_2 e_s) \ge 2 - 1 - 1 = 0$; and for $j = k$ all coordinates have matching signs.
+Call $b\ge0$ balanced if $b_i\le\sum_{k\ne i}b_k$ for every $i$.
+Every balanced vector lies in the cone of the pair sums. This is
+immediate for zero. Otherwise normalize the sum to two. The resulting
+point belongs to $[0,1]^6\cap\{\sum_i b_i=2\}$. If any coordinates
+are fractional, at least two are. Varying two of them in opposite
+directions to the two endpoints of the allowed interval expresses
+the point as a convex combination of points with fewer fractional
+entries. Iteration leaves only the pair sums. This handles even input,
+for which $y$ is balanced.
 
-Thus each of the $30$ classes lies in a closed nonobtuse polyhedral cone $C_\alpha \subset \R^6$. Intersecting with $S_H$ gives $30$ closed nonobtuse cells covering $\overline{U} = S_H$. Furthermore, each section cone $C_\alpha \cap H$ is itself finitely generated: writing $h(v) = v_1+v_2+v_3$, any combination $\sum \lambda_r r \in C_\alpha \cap H$ with $M = \sum_{h(r)>0} \lambda_r h(r) = \sum_{h(s)<0}\lambda_s(-h(s)) > 0$ decomposes via
+For odd input let $j$ be the flipped minimum. Then $y_j=-a$ and
+$y_i=X_i$ for $i\ne j$. Write $b=y-aq_j$, so $b_j=0$ and
+$b_i=X_i-a\ge0$ otherwise. Failure of the odd axis tests gives
 \[
-  \sum_{h(r)>0}\lambda_r r + \sum_{h(s)<0}\lambda_s s
-  = \sum_{h(r)>0}\sum_{h(s)<0}\frac{\lambda_r\lambda_s}{M}\bigl((-h(s))r + h(r)s\bigr),
+ b_i-\sum_{k\ne i}b_k=X_i-B_i+4a<a\qquad(i\ne j).
 \]
-where each combined ray $(-h(s))r + h(r)s$ is nonzero because nonobtuseness $r \cdot s \ge 0$ prevents $s$ from being a negative multiple of $r$.
+Let $E=\max\{0,2\max_k b_k-\sum_k b_k\}$. If $E=0$, then $b$ is
+balanced and $y=aq_j+b$ already suffices, including when $b=0$.
+If $E>0$, exactly one index $i$ carries more than half the sum of $b$.
+Then $i\ne j$ and $0<E=b_i-\sum_{k\ne i}b_k<a$. Now
+\[
+ y=(a-E)q_j+E(q_j+e_i)+(b-Ee_i).
+\]
+The last vector is nonnegative and balanced. Its new $i$th entry is
+the sum of all the others, hence dominates each one.
+
+\smallskip
+\noindent\emph{Boundary points and section generators.}
+Undo the isometry for each label $\lambda$, and let $F_\lambda$ be
+its generators in the original coordinates. The cone
+$C_\lambda=\pos F_\lambda$ is nonobtuse by bilinearity. It is closed
+because for $c_g\ge0$,
+\[
+ \Big\|\sum_g c_g g\Big\|^2\ge\sum_g c_g^2\|g\|^2 .
+\]
+Thus a convergent sequence has bounded coefficients and a subsequence
+on which all coefficients converge. Put $Q_\lambda=C_\lambda\cap H$.
+Each $Q_\lambda$ contains a nonzero vector, namely its signed axis or
+a signed pair sum on two oppositely signed entries of the first triple.
+The finite union of the closed cells $Q_\lambda\cap S_H$ contains the
+dense set above. This covers every point, including zero coordinates,
+tied minima and simultaneous ties, without making a sign choice there.
+By homogeneity the cones cover all of $H$.
+
+Explicitly, $Q_\lambda$ is generated by the $g\in F_\lambda$ with
+$h(g)=0$ together with
+\[
+ (-h(v))u+h(u)v,\qquad u,v\in F_\lambda,\quad h(u)>0>h(v).
+\]
+These vectors lie in $Q_\lambda$ and are nonzero since $u\cdot v\ge0$.
+Indeed, for $x=\sum_{g\in F_\lambda}c_g g\in H$ with $c_g\ge0$, put
+\[
+ M=\sum_{h(u)>0}c_u h(u)=\sum_{h(v)<0}c_v(-h(v)).
+\]
+If $M=0$ only zero-height generators have positive coefficients.
+Otherwise distributing the two equal sums gives
+\[
+ x=\sum_{h(g)=0} c_g g+
+   \sum_{h(u)>0>h(v)}
+   \frac{c_uc_v}{M}\bigl((-h(v))u+h(u)v\bigr).
+ \qedhere
+\]
 \end{proof}
 
-\begin{remark}
-In \texttt{verify\_certificates.py} (\texttt{parity\_section}), we verify all $240$ generic sign-and-minimum configurations allowed by the lone-sign exclusion, all $6\cdot 27^2 + 24\cdot 51^2 = 66{,}798$ ordered ambient generator inner products, and all $2{,}380{,}326$ ordered inner products among the $8{,}106$ section rays across the $30$ cells in exact integer arithmetic.
-\end{remark}
+The proposition proves $N_5\le30$. Applying the two-contact theorem
+of \cite[\S\S1--4]{NerimoZ} to the cones $Q_\lambda$ gives
+$30+3=33$ and $30+2=32$, proving Theorem~\ref{thm:main}.
+We include the argument below so that the strict diameter bounds can
+also be checked directly.
 
-\subsection{The seven-dimensional two-contact reduction}\label{subsec:contact}
+\appendix
+\section{The two-contact argument in dimension seven}\label{sec:contacts}
+\numberwithin{equation}{section}
 
-By NerimoZ~\cite{NerimoZ2026}, $b(d) \le N_{d-2} + 3$ for $4 \le d \le 8$, with $N_{d-2}+2$ parts sufficient when two enclosing contacts realize the diameter. Proposition~\ref{prop:N5} immediately yields Theorem~\ref{thm:b7}. For self-containment, we record the complete seven-dimensional contact proof using the three-cap and rotation-and-tilt scheme of~\cite{NerimoZ2026}.
+We specialize the construction of NerimoZ~\cite[\S\S1--4]{NerimoZ}
+to the 30 cones of Proposition~\ref{prop:section}. Except in the
+antipodal case, the two chosen contact vectors span a plane. We cut
+off two or three caps and cover the remaining set, called the core,
+according to the component perpendicular to this plane.
 
-\begin{proof}[Proof of Theorem~\ref{thm:b7}]
-Replacing $K$ by its closure and translating and rescaling, assume $K \subset \R^7$ is compact with minimum enclosing ball $B(0,1)$ and diameter $D = \sqrt{2+2\alpha}$. Since the enclosing ball is minimal, $0 \in \conv(K \cap S^6)$ (otherwise a separating linear functional moves the center slightly closer to every contact, shrinking the radius by compactness). By Carath\'eodory's theorem, $0 = \sum_{i=1}^k \lambda_i u_i$ with $u_i \in K \cap S^6$, $\lambda_i > 0$, $\sum \lambda_i = 1$, and $k \le 8$. Picking $i$ with $\lambda_i \ge 1/8$ and taking the inner product with $u_i$ gives $\min_{j \ne i} u_i \cdot u_j \le -\lambda_i/(1-\lambda_i) \le -1/7$. Thus $1/7 \le \alpha \le 1$. If $\alpha = 1$, every diameter joins antipodes $(x,-x)$, and the $8$ closed sets maximizing $\{0, x_1,\dots,x_7\}$ give a strict $8$-cover ($8 \le 32$).
+\subsection{Normalization and distances}
+Replace the given set by its compact closure $K$, which has the same
+diameter. It suffices to cover $K$ by compact classes containing no
+diameter pair. Each nonempty class then attains a maximum distance
+strictly below the diameter. Restricting to the original set and assigning
+each point to its first available class gives the desired partition,
+even if the original diameter is never attained.
 
-Assume henceforth that $1/7 \le \alpha < 1$. Choose $p,q \in K \cap S^6$ realizing the diameter if such a pair exists, and otherwise choose the contact pair above with $p \cdot q = -a$, $1/7 \le a \le \alpha < 1$. In orthonormal coordinates $\R^7 = \R \times \R \times \R^5$, write
+The farthest distance to $K$ is continuous in the center and tends to
+infinity with its norm, so a minimum enclosing ball exists. Two distinct
+minimizing centers would give a smaller radius at their midpoint by the
+parallelogram identity. Normalize this ball to the unit ball about zero
+and write $D=\diam K$ in these units. We claim that the convex hull of
+the contacts $K\cap S^6$ contains zero.
+Indeed, any convex combination of contacts reduces to at most eight
+terms. If there are more, subtract a multiple of an affine dependence
+from the positive coefficients until one vanishes, and repeat. Thus the
+convex hull is compact. If it missed zero, its nearest point $u$ to
+zero would satisfy $u\cdot x\ge\|u\|^2>0$ at all contacts, by minimizing
+on segments from $u$. Moving the center to $\delta u$ for small
+$\delta>0$ would decrease squared distances uniformly where
+$u\cdot x>\|u\|^2/2$. On the compact complement in $K$ all distances
+would stay uniformly below one, contradicting minimality.
+
+Write $0=\sum_i\lambda_i u_i$ with at most eight contacts, positive
+weights and $\sum_i\lambda_i=1$. For a largest weight $\lambda_i\ge1/8$,
+taking the product with $u_i$ gives
 \[
-  p = (r, s, 0), \qquad q = (r, -s, 0), \qquad
-  r = \sqrt{\frac{1-a}{2}}, \qquad s = \sqrt{\frac{1+a}{2}}, \qquad T = \sqrt{\frac{1-\alpha}{2}}.
+ \min_{j\ne i} u_i\cdot u_j
+ \le-\frac{\lambda_i}{1-\lambda_i}\le-\frac17 .
 \]
-For $x = (z, t, X)$ and $y = (w, b, Y)$ in $K$, set
-\begin{gather*}
-  d_x = \frac{1-\|x\|^2}{2} \ge 0, \qquad U = |t|, \qquad V = |b|, \\
-  E_x = \alpha + d_x + rz - sU, \qquad G = \alpha + d_x + d_y + zw - UV.
-\end{gather*}
-The conditions $\|x-p\|^2, \|x-q\|^2 \le D^2$ read $E_x \ge 0$ (and similarly $E_y \ge 0$). Expanding $\|x-y\|^2$ gives
-\begin{equation}\label{eq:G-id}
-  \frac{D^2 - \|x-y\|^2}{2} \ge G + X \cdot Y, \qquad
-  G = E_x + (s - V)U + z(w - r) + d_y.
-\end{equation}
-Notice also that any diameter pair $(x,y)$ has midpoint squared norm $\|(x+y)/2\|^2 = T^2 - d_x - d_y \le T^2$; hence any closed spherical cap of $B(0,1)$ at normalized height strictly greater than $T$ has diameter strictly less than $D$.
+Consequently $D^2=2+2\alpha$ with $1/7\le\alpha\le1$. If $\alpha=1$,
+every diameter joins antipodal unit vectors. The eight closed classes
+given by the maximizing labels among $0,x_1,\ldots,x_7$ suffice.
+A label maximizing at both $x$ and $-x$ would also minimize at $x$,
+making every score zero.
 
-\smallskip\noindent
-\emph{Case 1: Shorter contact pair ($a < \alpha$).} Here $r > T$. Define the initial core by $z \le T$ together with:
-\begin{itemize}[leftmargin=2em]
-  \item $|t| \le T$ when $\alpha > 1/3$;
-  \item $uz + v|t| \le T^2$ when $1/7 \le \alpha \le 1/3$, where $u = \frac{1}{2}\sqrt{1-3\alpha} \ge 0$ and $v = \frac{1}{2}\sqrt{1+\alpha} > 0$.
-\end{itemize}
-If $\alpha > 1/3$, then $U, V \le T < s$; if $zw \ge 0$ then $G \ge \alpha - T^2 = (3\alpha-1)/2 > 0$, while if $zw < 0$ (say $z < 0 < w \le T < r$) then~\eqref{eq:G-id} gives $G \ge z(w-r) > 0$.
-
-Now suppose $1/7 \le \alpha \le 1/3$. Note that $u^2+v^2 = T^2$ (so the two tilted half-spaces $uz \pm vt \ge T^2$ have normalized height $T$) and $v^2 - u^2 = \alpha$. We claim $sv - ru > \alpha$. Since $s$ increases and $r$ decreases with $a$, the minimum over $a \in [1/7,\alpha]$ occurs at $a = 1/7$, where the inequality reads $2\sqrt{1+\alpha} > \sqrt{3(1-3\alpha)} + 2\sqrt{7}\,\alpha$. Since $1 + 13\alpha - 28\alpha^2 > 0$ on $[1/7, 1/3]$, squaring twice reduces this to positivity of
+Suppose $\alpha<1$. Choose diametral contacts $p,q$ if possible,
+and otherwise a pair as above. Put $p\cdot q=-a$, so
+$1/7\le a\le\alpha$, with $a=\alpha$ for the diametral choice.
+Using the directions of $p+q$ and $p-q$ as the first two axes,
+identify the orthogonal complement isometrically with $H$ and write
 \[
-  P(\alpha) = 1 + 26\alpha - 223\alpha^2 + 280\alpha^3 + 784\alpha^4
+ p=(r,s,0),\quad q=(r,-s,0),\qquad
+ r=\sqrt{\frac{1-a}{2}},\quad s=\sqrt{\frac{1+a}{2}},\quad
+ T=\sqrt{\frac{1-\alpha}{2}} .
 \]
-on $[1/7, 1/3]$. Under the M\"obius map $\alpha = (1/7 + x/3)/(1+x)$ ($x \ge 0$),
+For $x=(z,t,X)$ and $y=(w,b,Y)$ in $K$, write $U=|t|$, $V=|b|$ and
 \[
-  (1+x)^4 P\!\left(\frac{1/7 + x/3}{1+x}\right)
-  = \frac{64}{49} + \frac{64}{21}x + \frac{464}{441}x^2 + \frac{608}{189}x^3 + \frac{400}{81}x^4,
+ d_x=\frac{1-\|x\|^2}{2},\quad
+ E_x=\alpha+d_x+rz-sU,\quad
+ G=G(x,y)=\alpha+d_x+d_y+zw-UV ,
 \]
-whose coefficients are all strictly positive, proving $sv - ru > \alpha$ throughout $[1/7,1/3]$.
-
-Next we verify $U < s$ in the core. If $U \ge s$, then $E_x \ge 0$ and $2d_x \le 1 - z^2 - s^2$ yield $2rz \ge 3s^2 - 1 - 2\alpha + z^2 \ge 3(4/7) - 1 - 2/3 + z^2 = 1/21 + z^2 > 0$, so $z > 0$. If $\alpha \ge 1/5$, then $uz + vU \ge vs \ge \sqrt{6/35} > 2/5 \ge T^2$; if $1/7 \le \alpha < 1/5$, then $r \le \sqrt{3/7} < 1$ gives $2z > 2rz \ge 3(4/7) - 1 - 2/5 = 11/35$, so $z > 11/70$, while $u > 3/10$ and $vs > \sqrt{8/49} > 2/5$, yielding $uz + vU > 313/700 > 3/7 \ge T^2$. Both contradict the core inequality, so $U, V < s$.
-
-With $U,V < s$, any core pair with $z < 0$ or $w < 0$ has $G > 0$ by~\eqref{eq:G-id} (since $w \le T < r$). For $z, w \in [0, T]$, set
+with $d_y,E_y$ defined analogously. We have $d_x\ge0$ and
+$E_x\ge0$ by the ball constraint and the two distance bounds to
+$p,q$, respectively. Expansion gives
+\begin{align}
+ \frac{D^2-\|x-y\|^2}{2}
+   &=G+(tb+UV)+X\cdot Y\ge G+X\cdot Y, \label{eq:deficit}\\
+ G &= E_x+(s-V)U+z(w-r)+d_y . \label{eq:split}
+\end{align}
+In particular, the inequality in \eqref{eq:deficit} is an equality
+when $U=0$. If $X,Y$ belong to a common nonobtuse cone, $G>0$
+rules out a diameter. Also, for a diameter pair,
 \[
-  f(z) = \min\!\left\{\frac{\alpha + rz}{s},\ \frac{T^2 - uz}{v}\right\}.
+ \left\|\frac{x+y}{2}\right\|^2=T^2-d_x-d_y\le T^2 .
 \]
-At $z = u$, $sv - ru > \alpha$ implies $(\alpha+ru)/s < v = (T^2-u^2)/v$. At $z = T$, $\alpha + rT - s^2 = (r-T)(r+2T) > 0$, whereas $(T^2-uT)/v \le v < s$ (as $v^2 \le 1/3 < 4/7 \le s^2$). Thus the two affine pieces cross at a unique $e \in (u, T)$ with $0 < f(z) \le f(e) \le v < s$ on $[0,T]$. Setting $U_0 = \min(U, f(z))$ and $V_0 = \min(V, f(w))$, we have $U - U_0 \le d_x/s$ and $V - V_0 \le d_y/s$ from $E_x, E_y \ge 0$, whence
+Thus a closed cap $K\cap\{x:n\cdot x\ge h\}$ of normalized height
+$h/\|n\|>T$ contains no diameter pair, since the midpoint of any
+two points in this cap has norm greater than $T$.
+
+We will use one elementary estimate twice. Suppose $U,V\le s$,
+$f(z),f(w)\ge0$, $U\le f(z)+d_x/s$ and $V\le f(w)+d_y/s$.
+Set $U_0=\min\{U,f(z)\}$ and $V_0=\min\{V,f(w)\}$. Then
 \[
-  UV - U_0 V_0 = (U - U_0)V + U_0(V - V_0) \le d_x + d_y,
+ UV-U_0V_0=(U-U_0)V+U_0(V-V_0)\le d_x+d_y ,
 \]
-giving $G \ge \alpha + zw - f(z)f(w)$. On each rectangle of the grid $\{0,e,T\}^2$ this lower bound is separately affine; its value is at least $\alpha(1 - v/s) > 0$ at every vertex with a zero coordinate and at least $\alpha + e^2 - v^2 = e^2 - u^2 > 0$ at the remaining four vertices. Hence $G > 0$ throughout the compact core.
-
-By compactness of $K$, we may slightly increase all three right-hand sides defining the core while keeping $G > 0$ on the core. The three complementary closed caps then have normalized heights strictly exceeding $T$, hence are strictly short. Intersecting the core with the $30$ closed nonobtuse cones of Proposition~\ref{prop:N5} (each containing $X = 0$) gives $3 + 30 = 33$ strict parts by~\eqref{eq:G-id}.
-
-\smallskip\noindent
-\emph{Case 2: Diametral contacts ($a = \alpha$).} Now $r = T$ and $D = 2s$. For every $x \in K$, the contact bounds $\|x-p\|^2, \|x-q\|^2 \le 4s^2$ give
-\[
-  (z - r)^2 + (s + U)^2 + \|X\|^2 \le 4s^2,
-\]
-so $U \le s$ (with equality only at $p, q$) and $z \ge z_0 \coloneqq r - \sqrt{3}\,s$ (with equality only at $x_0 = (z_0, 0, 0)$). On $\{z, w \le r\} \setminus \{p, q\}$, we have $G \ge 0$, and equality $G = 0$ holds if and only if, up to swapping $x$ and $y$,
-\begin{equation}\label{eq:eq-locus}
-  z \le -\frac{\alpha}{r}, \qquad U = 0, \qquad d_x = -\alpha - rz, \qquad w = r, \qquad d_y = 0.
-\end{equation}
-Indeed, for $z < 0$ this is immediate from~\eqref{eq:G-id}. For $z, w \in [0, r]$, clipping with $f(z) = (\alpha+rz)/s \le s$ gives $G \ge \alpha(r-z)(r-w)/s^2$; if $w = r$, then~\eqref{eq:G-id} forces $U = 0$ for equality, yielding $G \ge \alpha > 0$. Moreover, on~\eqref{eq:eq-locus} we have the exact identities
-\begin{equation}\label{eq:xy-norms}
-  \|Y\|^2 = 1 - r^2 - V^2 = s^2 - V^2 > 0 \quad (y \notin \{p,q\}), \qquad
-  \|X\|^2 = 1 - 2(-\alpha - rz) - z^2 = 3s^2 - (z - r)^2,
-\end{equation}
-so $Y \ne 0$, and $X = 0$ if and only if $x = x_0$.
-
-For any pair $(x,y)$ satisfying~\eqref{eq:eq-locus}, $G = 0$ and~\eqref{eq:G-id} imply $X \cdot Y \ge 0$. Let $A, B \subset S^4$ be the closures of the sets of unit directions $X/\|X\|$ and $Y/\|Y\|$ arising from nonzero transverse parts in~\eqref{eq:eq-locus}; then $a' \cdot b' \ge 0$ for all $(a',b') \in A \times B$. We claim there is a rotation $R \in SO(5)$ such that no orthogonal pair $(a',b') \in A \times B$ shares any rotated cone $R C_\alpha$ of Proposition~\ref{prop:N5}. If $a' \in A$ and $b' \in B$ lie in $R C_\alpha$ with $a' \cdot b' = 0$, let $W$ be the linear span of the generators of $C_\alpha$ occurring with positive coefficient in $R^{-1}a'$; nonobtuseness forces $b' \in (RW)^\perp$. Since there are only finitely many such subspaces $W$, it suffices to show that each open set $\mathcal{U}_W = \{R \in SO(5) : A \cap RW = \varnothing \text{ or } B \cap (RW)^\perp = \varnothing\}$ is dense in $SO(5)$. Given a nonempty open $\Omega \subset SO(5)$, choose $R_0 \in \Omega$ minimizing $k = \dim(L \cap R_0 W)$, where $L = \operatorname{span}(A)$. If $u \in A \cap R_0 W$, pick a basis $\{u_i\}$ of $L$ contained in $A$ and perform a small rotation inside the $2$-plane $\operatorname{span}(u, u + \delta \sum u_i) \subset L$ (fixing its orthogonal complement) to obtain $R_1 \in \Omega$ preserving $L$ (hence still minimizing $k$) such that $R_1 W$ contains a positive multiple of $u + \delta \sum u_i$. Then any $v \in B \cap (R_1 W)^\perp$ satisfies $v \cdot u + \delta \sum v \cdot u_i = 0$; since every term is nonnegative, $v \in L^\perp$. Rotating a unit vector $e \in L \cap R_1 W$ slightly toward $v$ inside $\operatorname{span}(e,v)$ fixes $(R_1 W) \cap e^\perp$ pointwise (as $v \perp R_1 W$) and forces every vector of $L \cap R_2 W$ to have zero component along the rotated ray (by taking the dot product with $v \in L^\perp$), lowering $\dim(L \cap RW)$ to $k-1$, a contradiction. Fix $R \in \bigcap_W \mathcal{U}_W$ and write $\mathcal{C}_1,\dots,\mathcal{C}_{30}$ for the rotated closed cones.
-
-If $x_0 \notin K$, take the two closed caps $z \pm \epsilon t \ge r(1+2\epsilon^2)$ with small $\epsilon > 0$. Their normalized height is $r(1+2\epsilon^2)/\sqrt{1+\epsilon^2} > r = T$, so both are short, and for $0 < \epsilon < s/(2r)$ they exclude $p$ and $q$ from the closed core $z \pm \epsilon t \le r(1+2\epsilon^2)$. By~\eqref{eq:eq-locus} and the choice of $R$, no same-cone diameter has $z, w \le r$ (as $x_0 \notin K$ implies $X, Y \ne 0$ in~\eqref{eq:xy-norms}). If arbitrarily small $\epsilon > 0$ allowed a same-cone core diameter with $w > r$, passing to a subsequence in a fixed closed cone gives a limit pair with $w \to r$ and $V \le 2r\epsilon \to 0$. Thus the limit of $y$ is not $p$ or $q$; the limit of $x$ cannot be $p$ or $q$ either since $G(p, y) = s^2 + d_y > 0$ when $w=r, V=0$. This contradicts~\eqref{eq:eq-locus} and the choice of $R$. Thus for a small $\epsilon > 0$ we obtain $2 + 30 = 32$ strict parts.
-
-If $x_0 \in K$, assume without loss of generality that $\mathcal{C}_1 \ne \{0\}$, and let $k \in S^4$ be the normalized sum of the unit generators of $\mathcal{C}_1$. Because $\mathcal{C}_1$ is nonobtuse, every unit generator $g$ satisfies $k \cdot g \ge 1/\|\sum g_j\| \eqqcolon c_0 > 0$, whence $k \cdot X \ge c_0\|X\|$ for all $X \in \mathcal{C}_1$. Take the two tilted closed caps
-\[
-  z + \epsilon(\pm t + k \cdot X) \ge r(1 + 2\epsilon^2).
-\]
-Their normal $(1, \pm\epsilon, \epsilon k)$ has norm $\sqrt{1+2\epsilon^2}$, so their normalized height is $r\sqrt{1+2\epsilon^2} > r$, and for $0 < \epsilon < s/(2r)$ both contacts $p,q$ lie outside the closed core $z + \epsilon(|t| + k\cdot X) \le r(1+2\epsilon^2)$. For any $y \in K$, the identity $\|y - x_0\|^2 \le 4s^2$ is algebraically equivalent to $d_y + z_0(w-r) \ge 0$ (using $(z_0-r)^2 = 3s^2$ and $1-r^2 = s^2$). Rewriting~\eqref{eq:G-id} as
-\[
-  G = E_x + (s - V)U + (z - z_0)(w - r) + \bigl(d_y + z_0(w - r)\bigr)
-\]
-shows that every term is nonnegative when $w \ge r$. Combining this with~\eqref{eq:eq-locus} and the choice of $R$, any core same-cone diameter in $\mathcal{C}_1$ with $w \ge r$ (or limit as $\epsilon \to 0$) must satisfy $x = x_0$, $w \ge r$, and $d_y + z_0(w-r) = 0$. Since $Y \in \mathcal{C}_1$ gives $k \cdot Y \ge c_0\|Y\| \ge 0$, the core inequality forces $r \le w \le w + \epsilon(V + k \cdot Y) \le r(1+2\epsilon^2)$, so as $\epsilon \to 0$ we obtain $w \to r$, $V \to 0$, $\|Y\| \to 0$, and hence $d_y \to 0$, contradicting $r^2 + V^2 + \|Y\|^2 = 1$ since $r < 1$. Fix a small $\epsilon > 0$ for which the first core class has no diameter. Since it already contains all core points with $X = 0$, compactness allows enlarging it by all core points with $\|X\| \le \eta$ for sufficiently small $\eta > 0$ while keeping it strictly short, and restricting the other $29$ core classes to $\|X\| \ge \eta$ excludes $x_0$ from them, completing the strict $32$-cover.
-\end{proof}
-
-\section{Four-dimensional generalized permutahedra and arbitrary summands}\label{sec:perm}
-
-\subsection{The five-part cover and reduction to a directed Hamilton cycle}
-
-Recall that a polytope $P \subset \R^4$ is an invertible affine image of a full-dimensional generalized permutahedron on five elements precisely when there exist affinely independent points $v_1,\dots,v_5 \in \R^4$ such that every edge of $P$ is parallel to $v_j - v_i$ for some $i \ne j$ (see, e.g.,~\cite{Postnikov2009,AguiarArdila2023}).
-
-For each vertex $p$ of $P$, define a directed relation $i \to j$ whenever $P$ has an edge leaving $p$ in the positive direction $v_j - v_i$, and let $P_p$ be the transitive closure of this relation on $\{1,\dots,5\}$. Every linear functional $\ell$ strictly maximized on $P$ at $p$ has scores $s_i = \ell(v_i)$ satisfying $s_i > s_j$ along every arc $i \to j$, so $P_p$ is a strict partial order. Because $P$ is full-dimensional, the edge directions incident to $p$ span $\R^4$; since a graph on $5$ vertices with $c$ connected components has differences spanning dimension at most $5-c$, the comparability graph of $P_p$ is connected.
-
-\begin{lemma}[Cycle Lemma]\label{lem:cycle}
-There exists a directed Hamilton cycle $C$ on $\{1,\dots,5\}$ such that for every vertex $p$ of $P$, at least one directed edge of $C$ belongs to $P_p$.
-\end{lemma}
-
-Assuming Lemma~\ref{lem:cycle} for the moment, we prove Theorem~\ref{thm:permutahedron}.
-
-\begin{proof}[Proof of Theorem~\ref{thm:permutahedron}]
-Let $C$ be the directed Hamilton cycle given by Lemma~\ref{lem:cycle}, and define the five compact classes
-\begin{equation}\label{eq:perm-classes}
-  K_{ij} = \Bigl\{x \in K : x + \frac{\tau}{20}(v_j - v_i) \in K\Bigr\}, \qquad (i,j) \in C.
-\end{equation}
-For any $x, y \in K_{ij}$, putting $d_{ij} = \frac{\tau}{20}(v_j - v_i)$, both $x + d_{ij} - y$ and $x - (y + d_{ij})$ are difference vectors of points in $K$, hence have squared norm at most $D^2$. Averaging the two by the parallelogram law gives
-\[
-  \|x - y\|^2 + \|d_{ij}\|^2 = \frac{1}{2}\|x - y + d_{ij}\|^2 + \frac{1}{2}\|x - y - d_{ij}\|^2 \le D^2,
-\]
-so $\|x - y\|^2 \le D^2 - (\tau m / 20)^2$.
-
-It remains to show that $\bigcup_{(i,j)\in C} K_{ij} = K$. For each vertex $p$ of $P$, choose a directed edge $(i,j) \in C \cap P_p$. Then there is a simple directed path $i = a_0 \to a_1 \to \dots \to a_k = j$ ($1 \le k \le 4$) of incident edge arcs at $p$, so $p + \tau(v_{a_r} - v_{a_{r-1}}) \in P$ for $1 \le r \le k$. Averaging these $k$ points of $P$ gives $p + (\tau/k)(v_j - v_i) \in P$, and interpolating with $p \in P$ yields $p + (\tau/4)(v_j - v_i) \in P$. Now write any $p_0 \in P$ as a convex combination $p_0 = \sum_p \mu_p p$ of vertices of $P$. By the pigeonhole principle, some directed edge $(i,j) \in C$ is assigned to vertices carrying total weight $W \ge 1/5$. Shifting only those vertices by $(\tau/4)(v_j - v_i)$ stays inside $P$ and produces $p_0 + \frac{W\tau}{4}(v_j - v_i) \in P$; interpolating with $p_0$ gives $p_0 + \frac{\tau}{20}(v_j - v_i) \in P$. Finally, for any $x = p_0 + a \in P + A$, adding the same $a \in A$ shows $x \in K_{ij}$.
-\end{proof}
-
-\subsection{Proof of the Cycle Lemma via submodular wall consistency}
-
-\begin{proof}[Proof of Lemma~\ref{lem:cycle}]
-Apply an affine isomorphism sending $v_i \mapsto e_i$ in the hyperplane $\{x \in \R^5 : \sum_{i=1}^5 x_i = 1\}$. A linear functional with distinct scores $s_1,\dots,s_5$ specifies a permutation chamber $\pi \in S_5$ listed in decreasing score order, and has a unique maximizing vertex $p(\pi)$ of $P$. By the incident-edge optimality test, the set $M_p \subset S_5$ of chambers maximized at $p$ is precisely the set of linear extensions of $P_p$. Distinct vertices have disjoint $M_p$.
-
-Let $h(S) = \max_{x \in P} \sum_{i \in S} x_i$ for $S \subseteq \{1,\dots,5\}$. For any chamber $\pi = (a_1,\dots,a_5)$, letting scores approach the indicator of the prefix $S_r = \{a_1,\dots,a_r\}$ shows that $p(\pi)$ attains $h(S_r)$ for every $r$, so its coordinates are the successive increments $p(\pi)_{a_r} = h(S_r) - h(S_{r-1})$. Consequently, across an adjacent swap exchanging $i$ and $j$ immediately after prefix $S$, the maximizing vertex moves by
-\[
-  \bigl(h(S \cup \{i\}) + h(S \cup \{j\}) - h(S) - h(S \cup \{i,j\})\bigr)(e_i - e_j).
-\]
-The scalar coefficient is nonnegative and depends only on the unordered pair $(S, \{i,j\})$, of which there are $\binom{5}{2}2^3 = 80$. Thus for each vertex $p$, recording every wall $(S, \{i,j\})$ crossed from a chamber in $M_p$ as \emph{zero} (if the swapped chamber also lies in $M_p$) or \emph{positive} (otherwise) yields a pair of disjoint $80$-bit masks $(Z_p, W_p)$, and any two vertices $p, q$ of $P$ must satisfy
-\[
-  M_p \cap M_q = \varnothing, \qquad Z_p \cap W_q = \varnothing, \qquad W_p \cap Z_q = \varnothing.
-\]
-
-Suppose for contradiction that no directed Hamilton cycle hits every $P_p$. Then the vertices $p$ whose poset $P_p$ is disjoint from at least one of the $24$ directed Hamilton cycles form a pairwise compatible family of connected labeled posets blocking all $24$ cycles. We refute the existence of such a family by an exact, unpruned exhaustive search (\texttt{cycle\_hit} in \texttt{verify\_certificates.py}):
-\begin{enumerate}[leftmargin=2em]
-  \item Enumerate all $4{,}231$ strict labeled posets on $\{1,\dots,5\}$ as linear-extension bitmasks in $\{0,1\}^{120}$ (by iteratively intersecting with each ordered comparison of the $10$ unordered pairs).
-  \item Retain the $3{,}060$ masks whose comparability graph is connected, and keep the $1{,}080$ blockers disjoint from at least one of the $24$ directed Hamilton cycles (each cycle has exactly $115$ blockers).
-  \item For each blocker record $(M, Z, W)$, test whether any pairwise compatible subset blocks all $24$ cycles by branching on an uncovered cycle with the fewest remaining candidates, trying each candidate in turn and excluding previously tried candidates in subsequent branches.
-\end{enumerate}
-The exhaustive tree terminates completely after visiting $35{,}445$ nodes (with depth counts $1$, $115$, $3{,}387$, $18{,}696$, $12{,}019$, $1{,}071$, $112$, $19$, $10$, $15$ at depths $0$ through $9$) with zero surviving solutions. This contradiction proves Lemma~\ref{lem:cycle}.
-\end{proof}
-
-\subsection{A nonpolytopal, nonsmooth, asymmetric example in the open radius window}
-
-\begin{example}
-In the hyperplane $\{x \in \R^5 : \sum x_i = 4\}$, let $P$ be the convex hull of the $20$ coordinate permutations of $(3,1,0,0,0)$. Every edge of $P$ is parallel to $e_j - e_i$: a maximizing permutation assigns the largest entries to the highest scores, so a one-dimensional maximizing face arises precisely from a single tied score block of size $2$. The $20$ vertices have mean $o = (4/5,\dots,4/5)$, squared distance $34/5$ from $o$, and pairwise squared distances $\{2, 8, 14, 18, 20\}$, certifying $R(P)^2 = 34/5$ and $D(P)^2 = 20$.
-
-Let $A$ be a centered two-dimensional Euclidean disk of radius $1/100$ in a $2$-plane $\Pi$ of $\{x \in \R^5 : \sum x_i = 0\}$ whose orthogonal complement meets the interior of a vertex normal cone of $P$, and put $K = P + A$. Then $K$ is nonpolytopal (its projection to $\Pi$ contains circular arcs), not centrally symmetric (subtracting the even support function of $A$ would make $P$ centrally symmetric, whereas $2o - (3,1,0,0,0) \notin P$), and nonsmooth (an open cone of normals near $\Pi^\perp$ supports the same boundary point). Using $P \subset K \subset P + B(0, 1/100)$ together with $\sqrt{20} < 9/2$ and $\sqrt{34/5} < 261/100$, we obtain
-\[
-  0.30936 < \frac{4250}{12769} < \frac{R(K)^2}{D(K)^2} < \frac{17161}{50000} < 0.36635.
-\]
-Thus $K$ lies strictly inside the open gap between the small- and large-radius criteria of~\cite{Cheng2026,Xiang2026}, yet satisfies $b(K) \le 5$ by Theorem~\ref{thm:permutahedron}. Thickening the five classes~\eqref{eq:perm-classes} by $\epsilon < g/4$ (where $g = D - \sqrt{D^2 - (\tau m/20)^2}$) yields strict five-covers for an entire Hausdorff neighborhood of $K$.
-\end{example}
-
-\section{Two bent cuts without midpoint bounds}\label{sec:bent}
-
-\begin{proof}[Proof of Theorem~\ref{thm:bent}]
-Adopt the orthonormal coordinates $(z,t,X) \in \R \times \R \times \R^{d-2}$ and notation of~\eqref{eq:G-id}. For $h \in (c, r)$ to be chosen close to $r$, define the two compact bent regions
-\[
-  L_\pm = \bigl(\{\pm t \ge F\} \cup \{z \ge h,\ \pm t \ge 0\}\bigr) \cap K,
-\]
-whose complement in $K$ is covered by the closed core $\{z \le h,\ |t| \le F\} \cap K$.
-
-Consider first $h = r$. The upper piece $\{z \ge r,\ t \ge 0\}$ is strictly short because $r > T$. The side piece $\{t \ge F\}$ is strictly short because $F \ge T$, and equality $F = T$ in the midpoint bound would force $d_x = d_y = 0$, contradicting the absence of diametral contacts. By symmetry, test a cross pair $x \in \{t \ge F\}$ and $y \in \{w \ge r,\ b \ge 0\}$. Dropping $tb \ge 0$ and using $\|Y\| \le \sqrt{1-w^2}$ yields
-\begin{equation}\label{eq:bent-cross}
-  \frac{D^2 - \|x-y\|^2}{2} \ge E_x + d_y + st + z(w-r) - \|X\|\sqrt{1-w^2}.
-\end{equation}
-Since $w \ge r$, we have $\sqrt{1-w^2} \le \sqrt{1-r^2} = s$.
-\begin{itemize}[leftmargin=2em]
-  \item If $z \ge c$, then~\eqref{eq:bent-cond} gives $\|X\|^2 \le 1 - c^2 - F^2 \le F^2$, so~\eqref{eq:bent-cross} is at least $E_x + d_y + s(t-F) + z(w-r) \ge 0$. Equality forces $d_y = 0$ and $\|X\| = t = F$, whence $1 \ge z^2 + t^2 + \|X\|^2 \ge c^2 + 2F^2 \ge 1$, giving $d_x = 0$ and a diametral contact pair, impossible.
-  \item If $0 \le z < c$, then $E_x \ge 0$ and $sF = \alpha + rc$ yield
-  \[
-    \|X\|^2 \le 1 - z^2 - F^2 - 2sF + 2\alpha + 2rz = 1 - F^2 - c^2 - (c-z)(2r - c - z) < F^2,
-  \]
-  making~\eqref{eq:bent-cross} strictly positive.
-  \item If $z < 0$, the same contact bound gives $z^2 + \|X\|^2 \le 1 - F^2 - 2rc + 2rz < F^2$ (since $1 - 2F^2 \le c^2 < 2rc$ and $2rz < 0$). Because $(w-r)^2 + (1-w^2) = 1 + r^2 - 2rw \le s^2$, Cauchy--Schwarz in~\eqref{eq:bent-cross} yields $st + z(w-r) - \|X\|\sqrt{1-w^2} \ge sF - s\sqrt{z^2+\|X\|^2} > 0$.
-\end{itemize}
-By compactness of $K$, we may choose $h \in (c,r)$ sufficiently close to $r$ so that $L_+$ and $L_-$ remain strictly short.
-
-Finally, test two points $x, y$ in the closed core $\{z \le h,\ |t| \le F\}$. If $z < 0$ or $w < 0$, then~\eqref{eq:G-id} gives $G > 0$ because $U, V \le F < s$ and $z, w \le h < r$. If $z, w \in [0, h]$, clip $U, V$ against $f(z) = \min((\alpha+rz)/s, F) \le F < s$ as in Section~\ref{subsec:contact}: since $U - U_0 \le d_x/s$ and $V - V_0 \le d_y/s$ with $U_0, V \le F < s$, we obtain
-\[
-  G \ge \alpha + zw - f(z)f(w) + \Bigl(1 - \frac{F}{s}\Bigr)(d_x + d_y).
-\]
-On the grid $\{0, c, h\}^2$, every vertex involving $0$ gives at least $\alpha(1 - F/s) > 0$, every vertex involving $h > c$ gives at least $\alpha + ch - F^2 > \alpha + c^2 - F^2 \ge 0$, and the vertex $(c,c)$ gives $\alpha + c^2 - F^2 \ge 0$. By separate affine interpolation, $G = 0$ can occur only at $z = w = c$, $U = V = F$, and $d_x = d_y = 0$, which would yield a diametral contact pair when $X \cdot Y \ge 0$, forbidden. Intersecting the core with $N_{d-2}$ nonobtuse transverse cones completes the strict $(N_{d-2}+2)$-cover.
-\end{proof}
-
-\begin{remark}
-Whenever $1/5 \le \alpha \le 1/2$, $a > 0$, and $s\sqrt{(1+\alpha)/3} - r\sqrt{(1-2\alpha)/3} \ge \alpha$, taking $F = \sqrt{(1+\alpha)/3}$ and $c = (sF-\alpha)/r$ satisfies~\eqref{eq:bent-cond} whenever $c > 0$: indeed $F^2 = (1+\alpha)/3 \le 1/2 < (1+a)/2 = s^2$, so $F < s$, and $sF < s^2 = \alpha + r^2 - (\alpha-a) < \alpha + r^2$ yields $c < r$. In particular, for the five-dimensional host with $r = 3/5$, $s = 4/5$, $a = 7/25$, $\alpha = 1/3$ formed by $p, q$, three unit contacts at $z = -2/5$, $t = 0$ forming an equilateral triangle of squared radius $21/25$, and the interior diameter pair $(13/25, 21/100, \pm\sqrt{2/3}, 0, 0)$ (whose midpoint squared norm $629/2000$ exceeds $9/29$), the choice $c = 1/3$, $F = 2/3$ satisfies~\eqref{eq:bent-cond} with equality in both quadratic bounds.
-\end{remark}
-
-\section{Non-isometric linear deformations of the real four-state projector set}\label{sec:proj}
-
-Let $V = \Sym_4^0(\R)$ ($\dim V = 9$) with Frobenius inner product $\langle U, W \rangle = \tr(UW)$, let $P_x = xx^\top$ for $x \in S^3$, and for a nonzero linear map $L \colon V \to \R^d$ define
-\[
-  \mathcal{X} = \{L(P_x - I/4) : [x] \in \RP^3\}, \qquad
-  Q = \frac{1}{2}\diam(\mathcal{X})^2, \qquad
-  C(U, W) = Q\tr(UW) - \langle LU, LW \rangle,
-\]
-writing $C(U) = C(U,U)$. For any unit vectors $x, y \in S^3$, diagonalizing $P_x - P_y$ on $\operatorname{span}(x,y)$ shows that $P_x - P_y = \sqrt{1 - (x^\top y)^2}(P_u - P_v)$ for an orthonormal pair $u \perp v$. Hence every diameter pair of $\mathcal{X}$ lifts to an orthogonal pair $x \perp y$, and $C$ is positive semidefinite on every two-dimensional subspace
-\[
-  V_E = \{U \in V : \im(U) \subset E\}, \qquad \dim E = 2.
-\]
-The lifted diameter relation is $\mathcal{D} = \{([x],[y]) \in \RP^3 \times \RP^3 : x \perp y,\ C(P_x - P_y) = 0\}$, and the hypothesis $Q < \|L\|_{\mathrm{op}}^2$ asserts that $C$ takes a strictly negative value on $V$.
-
-Note first that any strict $k$-cover of $\mathcal{X}$ with squared class diameters at most $D^2 - \gamma$ ($\gamma > 0$) automatically extends to a strict $k$-cover of $\conv(\mathcal{X})$ with squared class diameters at most $D^2 - \gamma/k$: represent each point of $\conv(\mathcal{X})$ by a finite probability measure on $\mathcal{X}$, assign it to a class carrying mass at least $1/k$, and couple mass $1/k$ within that class before applying convexity of $\|\cdot\|^2$. Thus it suffices to produce a compact cover of $\RP^3$ whose classes are independent for $\mathcal{D}$.
-
-\subsection{Quadric dichotomy and the generic-frame nine-cover}
-
-Extend $C$ complex bilinearly to $V_\C$, and on the isotropic quadric $\mathcal{Q} = \{[z] \in \C\mathrm{P}^3 : z^\top z = 0\}$ set $f(z) = C(zz^\top)$. Writing $z = x + iy$ with $x, y \in S^3$ orthogonal identifies $\mathcal{Q}$ with the Grassmannian of oriented real $2$-planes $E = \operatorname{span}(x,y)$, and $Z = zz^\top = U + iW$ has $U = P_x - P_y$, $W = xy^\top + yx^\top$ forming a real basis of $V_E$, whence
-\begin{equation}\label{eq:det-VE}
-  C(Z, \bar Z)^2 - |C(Z, Z)|^2 = 4\bigl(C(U)C(W) - C(U,W)^2\bigr).
+so
+\begin{equation}\label{eq:clip}
+ G\ge\alpha+zw-f(z)f(w).
 \end{equation}
 
-\begin{lemma}\label{lem:dim3}
-If $f \not\equiv 0$ on $\mathcal{Q}$ and $Q < \|L\|_{\mathrm{op}}^2$, then $\mathcal{D}$ is contained in a countable union of smooth parametrized images of open subsets of $\R^3$.
+\subsection{Three caps when the contacts are closer than the diameter}
+Here $a<\alpha$, so $r>T$. Impose $z\le T$ and two further cuts
+of normalized height $T$. We first prove that $G>0$ for every pair
+in this closed core.
+
+If $\alpha>1/3$, take $|t|\le T$. Then $U,V\le T<s$. For $zw\ge0$,
+$G\ge\alpha-T^2=(3\alpha-1)/2>0$. Otherwise exchange the points
+if necessary to have $z<0<w$. Then \eqref{eq:split} gives
+$G\ge z(w-r)>0$.
+
+For $1/7\le\alpha\le1/3$, put
+\[
+ u=\tfrac12\sqrt{1-3\alpha},\qquad v=\tfrac12\sqrt{1+\alpha},
+ \qquad uz\pm vt\le T^2 .
+\]
+Indeed $u^2+v^2=T^2$, and $v^2-u^2=\alpha$. We need
+\begin{equation}\label{eq:cross}
+ sv-ru>\alpha .
+\end{equation}
+The left side increases with $a$, so test $a=1/7$, where the required
+inequality is
+\[
+ 2\sqrt{1+\alpha}>\sqrt{3(1-3\alpha)}+2\sqrt7\,\alpha .
+\]
+Squaring gives $1+13\alpha-28\alpha^2>4\alpha\sqrt{21(1-3\alpha)}$.
+The left side is positive since $28\alpha<13$. Squaring once more
+reduces the claim to $P(\alpha)>0$, where
+\[
+ P(t)=(1+13t-28t^2)^2-336t^2(1-3t)
+     =1+26t-223t^2+280t^3+784t^4 .
+\]
+For $\xi\ge0$, direct expansion gives
+\[
+ (1+\xi)^4P\left(\frac{1/7+\xi/3}{1+\xi}\right)
+ =\frac{64}{49}+\frac{64}{21}\xi+\frac{464}{441}\xi^2
+   +\frac{608}{189}\xi^3+\frac{400}{81}\xi^4 .
+\]
+This covers $[1/7,1/3)$, and the leading coefficient gives
+$P(1/3)=400/81>0$ at the remaining endpoint.
+
+We next show $U<s$. Otherwise $E_x\ge0$ and
+$2d_x\le1-z^2-s^2$ give
+\[
+ 2rz\ge3s^2-1-2\alpha+z^2\ge1/21+z^2 ,
+\]
+using $s^2\ge4/7$. Hence $z>0$. For $\alpha\ge1/5$ this implies
+$uz+vU\ge vs\ge\sqrt{6/35}>2/5\ge T^2$. For $\alpha<1/5$ we have
+$2z>2rz>11/35$ since $r<1$, while $u>3/10$ and
+$vs\ge\sqrt{8/49}>2/5$. Thus
+\[
+ uz+vU>\frac{11}{70}\frac{3}{10}+\frac25
+ =\frac{313}{700}>\frac37\ge T^2 .
+\]
+Both conclusions violate a cut. Thus $U,V<s$. If either height is
+negative, say $z<0$, then \eqref{eq:split} again gives
+$G\ge z(w-r)>0$.
+
+For $0\le z,w\le T$ put
+\[
+ f(z)=\min\left\{\frac{\alpha+rz}{s},\,\frac{T^2-uz}{v}\right\}.
+\]
+At $z=u$ the first expression is strictly below the second, which is
+$v$, by \eqref{eq:cross}. At $z=T$ the first exceeds $s$ since
+$\alpha+rT-s^2=(r-T)(r+2T)>0$, and the second is at most $v<s$.
+The first increases strictly and the second is nonincreasing
+(constant at $\alpha=1/3$). They meet at a unique $e\in(u,T)$,
+and $0<f(z)\le f(e)\le v$ throughout. The cuts and $E_x,E_y\ge0$
+give the hypotheses of \eqref{eq:clip}. Its right side is affine in
+each variable separately on each rectangle of the grid $\{0,e,T\}^2$.
+At vertices with a zero coordinate it is at least $\alpha(1-v/s)>0$
+since $f(0)=\alpha/s$. At every other vertex it is at least
+$\alpha+e^2-v^2=e^2-u^2>0$. Interpolation first in one coordinate
+and then in the other gives $G>0$ throughout.
+
+In both ranges we may increase the three thresholds simultaneously
+by a sufficiently small $\delta>0$ and retain $G>0$. Otherwise a
+sequence of violating pairs as $\delta\downarrow0$ would have a limit
+pair in the original core, contradicting continuity of $G$.
+The three closed caps obtained by reversing the relaxed inequalities
+have normalized height greater than $T$. Cover the enlarged core
+by the 30 compact classes $X\in Q_\lambda$, allowing $X=0$ in all
+of them. Equation~\eqref{eq:deficit} excludes diameters in every
+class. Together these give 33 parts.
+
+\subsection{Equality for diametral contacts}
+Now $a=\alpha$, $r=T$ and $D=2s$. The farther of $p,q$ from $x$
+gives
+\[
+ (z-r)^2+(s+U)^2+\|X\|^2\le4s^2 .
+\]
+Thus $U\le s$, with equality only at $p,q$. Also $z\ge z_0=r-\sqrt3\,s$,
+with equality only at $x_0=(z_0,0,0)$.
+
+For $x,y\in K\setminus\{p,q\}$ with $z,w\le r$ we have $G\ge0$.
+Equality holds precisely when, up to interchange,
+\begin{equation}\label{eq:locus}
+ z\le-\alpha/r,\quad U=0,\quad d_x=-\alpha-rz,
+ \qquad w=r,\quad d_y=0 .
+\end{equation}
+Indeed, if $z<0$, all terms of \eqref{eq:split} are nonnegative.
+Since $V<s$, vanishing requires $U=0$, $w=r$, $d_y=0$ and $E_x=0$,
+which give exactly \eqref{eq:locus}. The case $w<0$ is symmetric.
+For $z,w\in[0,r]$, use \eqref{eq:clip} with
+$f(z)=(\alpha+rz)/s\le s$, as allowed by $E_x,E_y\ge0$. It gives
+\[
+ G\ge\alpha+zw-\frac{(\alpha+rz)(\alpha+rw)}{s^2}
+   =\frac{\alpha(r-z)(r-w)}{s^2}.
+\]
+For equality at zero we would need, say, $w=r$.
+Then \eqref{eq:split} forces $U=0$, giving $G\ge\alpha>0$.
+
+On \eqref{eq:locus} the transverse norms satisfy
+\[
+ \|X\|^2=1+2\alpha+2rz-z^2=3s^2-(z-r)^2,\qquad
+ \|Y\|^2=s^2-V^2>0 .
+\]
+Thus $X=0$ occurs only at $x_0$. The conditions on $x$ and $y$ in
+\eqref{eq:locus} define two independent families in $K\setminus\{p,q\}$.
+For every cross-pair, $G=0$ and $U=0$, so \eqref{eq:deficit} gives
+\[
+ X\cdot Y=\frac{D^2-\|x-y\|^2}{2}\ge0 .
+\]
+Let $A,B\subset S_H$ be the closures of the directions of the nonzero
+$X$ and $Y$ in the respective families. By continuity every element of
+$A$ has nonnegative product with every element of $B$.
+
+\begin{lemma}\label{lem:rotate}
+There is a rotation $R\in\SO(H)$ such that no orthogonal pair in
+$A\times B$ lies in a common cone $RQ_\lambda$.
 \end{lemma}
 
 \begin{proof}
-Identify $\C^4$ with $2\times 2$ complex matrices via the invertible map
+For each $Q_\lambda$ take the finite generator list in $H$ from
+Proposition~\ref{prop:section}. Consider all spans $W\subset H$ of
+subsets of a single such list. If an orthogonal pair $u,v$ shares
+$RQ_\lambda$, express $R^{-1}u$ as a nonnegative combination of
+the generators. Each rotated generator has nonnegative product with
+$v$, so every one used with positive coefficient is perpendicular
+to $v$. These generators before rotation span a $W$ with
+$u\in RW$ and $v\in(RW)^\perp$.
+
+For each of these finitely many $W$, it suffices to show that the set
 \[
-  (z_0,z_1,z_2,z_3) \longmapsto
-  \begin{pmatrix} z_0 + iz_1 & z_2 + iz_3 \\ -z_2 + iz_3 & z_0 - iz_1 \end{pmatrix},
+ \mathcal U_W=\{R\in\SO(H): A\cap RW=\varnothing
+                  \ \text{or}\ B\cap(RW)^\perp=\varnothing\}
 \]
-whose determinant is $z^\top z$. Thus $\mathcal{Q}$ is covered by four affine charts of rank-one matrices, one of which has entries $(1, a, b, ab)$ with $p = (a,b) \in \C^2$. Set $M(p) = z(p)z(p)^\top \in V_\C$. In the matrix coordinates the ten pairwise products of $\{1,a,b,ab\}$ span the nine independent monomials $a^i b^j$ ($0 \le i,j \le 2$), so $M(p)$ spans all of $V_\C$.
+is open and dense, since finitely many open dense sets have dense
+intersection. Openness follows by compactness of $A,B$, as witnesses
+to failure persist along a convergent subsequence.
 
-We claim that $C|_{V_E}$ cannot be singular for every $2$-plane $E$. Otherwise~\eqref{eq:det-VE} gives $g(p,\bar p)^2 = F(p)\overline{F}(\bar p)$ on the chart, where $g(p,q) = C(M(p), \overline{M}(q))$ and $F(p) = C(M(p))$ (with overbars conjugating polynomial coefficients only). Passing to independent variables $(p,q)$ by complexification yields $g(p,q)^2 = F(p)\overline{F}(q)$ in the integral domain $\C[p,q]$. Since $f \not\equiv 0$, $F \not\equiv 0$, so $g(p_0,q_0) \ne 0$ for some $(p_0,q_0)$. The identity $(g(p,q)g(p_0,q_0))^2 = (g(p,q_0)g(p_0,q))^2$ then forces $g(p,q)g(p_0,q_0) = g(p,q_0)g(p_0,q)$ identically. Because $M(p)$ spans $V_\C$, $C$ has rank $1$. Being real, rank $1$, and nonnegative on every $V_E$ (whose union spans $V$ by the spectral theorem), $C$ cannot take a negative value, contradicting $Q < \|L\|_{\mathrm{op}}^2$.
+Given a nonempty open $\Omega\subset\SO(H)$, put $L=\operatorname{span}A$
+and choose $R_0\in\Omega$ minimizing $k=\dim(L\cap R_0W)$.
+If either intersection in the definition of $\mathcal U_W$ is empty,
+we are done. Otherwise take $u\in A\cap R_0W$ and a basis $u_i$ of
+$L$ drawn from $A$. For small $\delta>0$, rotate $u$ to the unit
+direction of $u+\delta\sum_i u_i$ in their plane, fixing its orthogonal
+complement. In the collinear case the directions agree for small
+$\delta$, so take the identity, also when $\dim L=1$.
+Denote this rotation by $S$. Then $SL=L$ and $R_1=SR_0$ is still
+in $\Omega$ with $\dim(L\cap R_1W)=k$.
 
-Hence in each chart, the singular locus $\Delta(p) \coloneqq 4(C(U)C(W)-C(U,W)^2) = 0$ is the zero set of a nonzero real polynomial in four real variables, and $F(p) = 0$ is the zero set of a nonzero holomorphic polynomial in two complex variables. Partition $Z(\Delta) = \bigsqcup_{k=1}^{\deg\Delta} Z_k$, where $Z_k$ consists of points where every partial derivative of $\Delta$ of order $< k$ vanishes while some order-$k$ partial derivative is nonzero. By the real implicit function theorem, each $p_0 \in Z_k$ has an open neighborhood $U_{p_0}$ in which $Z_k \cap U_{p_0}$ lies in a smooth $3$-dimensional hypersurface $S_{p_0} = \{\partial^\beta\Delta = 0\} \cap U_{p_0}$ ($|\beta| = k-1$). Whenever $\operatorname{rank}(C|_{V_{E(p_0)}}) = 1$, a row of the $2\times 2$ Gram matrix of $C|_{V_{E(p)}}$ stays nonvanishing on a shrunk $U_{p_0}$, smoothly defining a nonzero traceless symmetric kernel matrix (with distinct eigenvalues) and hence a smooth orthogonal eigenline pair across all of $S_{p_0}$. Similarly, stratifying $Z(F)$ by minimal nonvanishing holomorphic derivative order and applying the complex implicit function theorem covers the rank-$0$ locus by countably many smooth real $2$-manifolds; adding the $1$-parameter choice of an orthogonal line pair inside $E(p)$ yields smooth $3$-parameter patches. Taking countably many compact subcharts covers all of $\mathcal{D}$.
+If $v\in B\cap(R_1W)^\perp$, then
+$0=v\cdot u+\delta\sum_i v\cdot u_i$. All terms are nonnegative,
+so $v\perp L$. Choose a unit $e\in L\cap R_1W$, possible since
+$k\ge1$. Postcompose $R_1$ with a small rotation through a nonzero
+angle $\theta$ from $e$ towards $v$, obtaining $R_2\in\Omega$.
+Since $v\perp R_1W$, we have
+\[
+ R_2W=(R_1W\cap e^\perp)\oplus
+               \R(\cos\theta\,e+\sin\theta\,v).
+\]
+Every vector in $L$ is perpendicular to $v$, so its coefficient
+along the new direction must vanish if it lies in $R_2W$.
+Thus $\dim(L\cap R_2W)=k-1$, a contradiction. Hence
+$B\cap(R_1W)^\perp=\varnothing$, proving density.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:projectors} when $f \not\equiv 0$]
-For an orthonormal frame $(e_0,e_1,e_2,e_3) \in O(4)$, set
-\[
-  A = \bigcup_{j=1}^3 \mathbb{P}(\operatorname{span}(e_0, e_j)) \subset \RP^3.
-\]
-An orthogonal pair in $A \times A$ either lies in a single coordinate $2$-plane ($1$ angle parameter) or in two distinct planes of $A$, which forces one line to be a coordinate axis $e_j$ and the other to lie in $\operatorname{span}(e_0, e_k)$ (again $1$ parameter). For each pattern and each $3$-parameter patch of $\mathcal{D}$ from Lemma~\ref{lem:dim3}, the frames mapping the pattern pair to a point of the patch vary in at most $3 + 1 + 1 = 5$ smooth parameters (the patch, the pattern angle, and the $O(2)$ rotation on the orthogonal $2$-plane). Since $\dim O(4) = 6$, the union of countably many such smooth images has measure zero in $O(4)$.
+Write $\mathcal C_1,\ldots,\mathcal C_{30}$ for the rotated cones.
+If $x,y\in K\setminus\{p,q\}$ form a diameter with $z,w\le r$ and
+$X,Y$ in any common $\mathcal C_i$, then \eqref{eq:deficit} forces
+$G=0$ and $X\cdot Y=0$. By \eqref{eq:locus} and
+Lemma~\ref{lem:rotate}, after interchange we must have $X=0$,
+hence $x=x_0$, $w=r$ and $d_y=0$.
 
-Choose a frame for which $(A \times A) \cap \mathcal{D} = \varnothing$. By compactness of $A$ and $\mathcal{D}$, some compact neighborhood $N$ of $A$ satisfies $(N \times N) \cap \mathcal{D} = \varnothing$. Outside $\operatorname{int}(N)$, intersect $\RP^3 \setminus \operatorname{int}(N)$ with the $8$ closed projective sign orthants (identifying $\pm w$). Two orthogonal vectors in the same sign orthant have disjoint nonempty coordinate supports; either one support has size $1$ (a coordinate axis, lying in $A$) or the supports are complementary pairs, one containing index $0$ (also lying in $A$). Thus all $8$ remaining compact classes avoid $\mathcal{D}$, yielding $9$ strict parts.
-\end{proof}
-
-\subsection{The identically vanishing quartic branch}
-
-\begin{proof}[Proof of Theorem~\ref{thm:projectors} when $f \equiv 0$]
-Extend $C$ arbitrarily to a real quadratic form $\widetilde{C}$ on $\Sym_4(\R)$. Dividing the polynomial $\widetilde{C}(zz^\top)$ in $z_0$ by $z_0^2+z_1^2+z_2^2+z_3^2$ leaves a linear remainder in $z_0$ vanishing at the two complex roots for generic $(z_1,z_2,z_3)$, hence identically; thus $\widetilde{C}(zz^\top) = (z^\top z)(z^\top H z)$ for a real symmetric matrix $H$. Replacing $\widetilde{C}(X)$ by $\widehat{C}(X) = \widetilde{C}(X) - \tr(X)\tr(HX)$ preserves $C$ on $V$ and forces $\widehat{C}(zz^\top) \equiv 0$. Grouping monomials $X_{ij}X_{kl}$ by their four-index multiset shows that $\widehat{C}(X)$ is a linear combination of $2 \times 2$ minors of $X$. Since the $(ij,kl)$-minor of $P_x - P_y$ equals $-(x_i y_j - x_j y_i)(x_k y_l - x_l y_k)$, we obtain $C(P_x - P_y) = B(x \wedge y)$ for a real quadratic form $B$ on $\Lambda^2\R^4$ that is nonnegative on simple bivectors.
-
-We apply the four-dimensional Finsler--Thorpe lemma~\cite[Proposition~3.1]{BKM2021}. Fixing an orientation on $\R^4$, define the quadratic form $J(w)$ by $w \wedge w = 2J(w)\, e_1\wedge e_2\wedge e_3\wedge e_4$; then $J$ vanishes precisely on simple bivectors. For any $u, v \in \Lambda^2\R^4$ with $J(u) = 1$ and $J(v) = -1$, the quadratic $J(u + tv) = 0$ has real roots $t_1 > 0 > t_2$ with $t_1 t_2 = -1$. Averaging $B(u + t_1 v) \ge 0$ and $B(u + t_2 v) \ge 0$ with positive weights $\frac{-t_2}{t_1-t_2}$ and $\frac{t_1}{t_1-t_2}$ cancels the linear term and gives $B(u) + B(v) \ge 0$. Hence $\sup_{J(v)=-1}(-B(v)) \le \inf_{J(u)=1} B(u)$, and for any intermediate $\lambda$ the form $B - \lambda J$ is positive semidefinite.
-
-Moreover, $B - \lambda J$ cannot vanish identically: otherwise $C$ vanishes on every $P_x - P_y$ ($x \perp y$), hence by polarization on all traceless diagonal matrices in every orthonormal basis, forcing $C \equiv 0$, impossible. Picking one nonzero square from a sum-of-squares decomposition of $B - \lambda J$ yields a nonzero skew-symmetric bilinear form annihilating every $(x,y) \in \mathcal{D}$. After an orthogonal change of basis $\R^4 = \R^2 \oplus \R^2$, orienting the two coordinate planes separately and dividing by the larger singular value, every lifted diameter pair $x = (u,v)$, $y = (u',v')$ satisfies
-\begin{equation}\label{eq:skew-eq}
-  u \cdot u' + v \cdot v' = 0, \qquad \det(u, u') + \mu \det(v, v') = 0, \qquad 0 \le \mu \le 1.
+\subsection{Two tilted caps}
+In both cases below take $0<\epsilon<s/(2r)$ and use the two closed
+caps in $K$ given by
+\begin{equation}\label{eq:caps}
+ z+\epsilon(\pm t+k\cdot X)\ge r(1+2\epsilon^2).
 \end{equation}
+Reverse both weak inequalities in \eqref{eq:caps} and intersect
+with $K$ to define the core. At $p$ and $q$ the larger left side is $r+\epsilon s$,
+strictly above the threshold. Hence neither contact lies in the core.
+We take $k=0$ or $\|k\|=1$, so the normalized heights are respectively
+$r(1+2\epsilon^2)/\sqrt{1+\epsilon^2}$ and $r\sqrt{1+2\epsilon^2}$.
+Both exceed $r=T$, making both caps strictly shorter than $D$.
 
-Cover $\RP^3$ by seven closed classes as follows. Where $\|u\|^2 \le \frac{3}{5}\|v\|^2$ (so $v \ne 0$), divide $\arg(v) \bmod \pi$ into $4$ closed arcs of length $\pi/4$; any pair in the same arc satisfies $|v \cdot v'| \ge \|v\|\|v'\|/\sqrt{2} > \frac{3}{5}\|v\|\|v'\| \ge |u \cdot u'|$, violating~\eqref{eq:skew-eq}. Where $\|u\|^2 \ge \frac{3}{5}\|v\|^2$ (so $u \ne 0$), divide the projectively well-defined phase $\arg(u) - \arg(v) \bmod 2\pi$ (computed with the same separate plane orientations used in~\eqref{eq:skew-eq}) into $3$ closed arcs of length $2\pi/3$, adjoining the locus $v = 0$ to all three classes so each is closed in $\RP^3$. If $v = 0$, then~\eqref{eq:skew-eq} gives $u \cdot u' = \det(u,u') = 0$, impossible since $u, u' \ne 0$. If $v, v' \ne 0$, set $\theta = \arg(u') - \arg(u)$, $\phi = \arg(v') - \arg(v)$, and $p = \|u\|\|u'\|/(\|v\|\|v'\|) \ge 3/5$. Then~\eqref{eq:skew-eq} yields $p\cos\theta = -\cos\phi$ and $p\sin\theta = -\mu\sin\phi$, so $p^2 = \cos^2\phi + \mu^2\sin^2\phi$ and
+\smallskip
+\noindent\emph{If $x_0\notin K$, take $k=0$.}
+A diameter within one core class $X\in\mathcal C_i$ would require
+one height, say $w$, to exceed $r$. If such pairs existed for
+arbitrarily small $\epsilon>0$, take $\epsilon\downarrow0$ and pass
+to a convergent subsequence of pairs with a fixed cone index. The
+core inequalities give $0<w-r\le2r\epsilon^2$, $V\le2r\epsilon$ and
+$z\le r(1+2\epsilon^2)$. At the limit the pair still realizes $D$,
+the two transverse components still share a closed cone, and
+$z\le r$, $w=r$, $V=0$. Thus $y$ is neither $p$ nor $q$.
+Nor can $x$ be either contact, since
+$G(p,y)=G(q,y)=s^2+d_y>0$ at the limit. The conclusion following
+Lemma~\ref{lem:rotate} would give $x_0\in K$, a contradiction.
+Hence for small enough $\epsilon$ the 30 core classes and two caps suffice.
+
+\smallskip
+\noindent\emph{If $x_0\in K$, tilt towards the first cone.}
+Let $g_j$ be its unit generators and set $k=c_0\sum_jg_j$, where
+$c_0=1/\|\sum_jg_j\|$. Nonobtuseness gives $k\cdot g_j\ge c_0>0$.
+By nonnegative combination and the triangle inequality,
+$k\cdot X\ge c_0\|X\|$ throughout $\mathcal C_1$.
+
+First consider a core diameter whose transverse components share
+\emph{any} rotated cone. We claim that, up to interchange,
+\begin{equation}\label{eq:exception}
+ x=x_0,\qquad w\ge r,\qquad d_y=-z_0(w-r).
+\end{equation}
+For $z,w\le r$ this was proved above. Otherwise suppose $w>r$.
+Since $(z_0-r)^2=3s^2$, comparison with $x_0$ gives
 \[
-  \cos(\theta - \phi) = -\frac{\cos^2\phi + \mu\sin^2\phi}{p}
-  \le -\frac{\cos^2\phi + \mu^2\sin^2\phi}{p} = -p \le -\frac{3}{5} < -\frac{1}{2},
+ d_y+z_0(w-r)=\frac{4s^2-\|y-x_0\|^2}{2}\ge0 .
 \]
-contradicting sharing a $2\pi/3$ arc. Together the $4 + 3 = 7$ closed classes strictly cover $\mathcal{X}$ and $\conv(\mathcal{X})$.
-\end{proof}
-
-\begin{example}
-Both branches of Theorem~\ref{thm:projectors} occur with genuine spectral gaps:
-\begin{enumerate}[leftmargin=2em]
-  \item For $d \in \{4,\dots,8\}$, let $T_0 = \operatorname{diag}(1,1,-1,-1)$ and let $\Pi$ project orthogonally onto the $3$-dimensional traceless diagonal subspace plus $d-3$ off-diagonal coordinates excluding $(1,3)$. Then $\|LX\|^2 = \|\Pi X\|_F^2 + \langle T_0, X\rangle^2$ has rank $d$, $\|L\|_{\mathrm{op}}^2 = 5$, $Q = 3 < 5$, and $f(e_1 + ie_3) = -6 \ne 0$.
-  \item Putting $C_0(X) = 2(X_{12}^2 - X_{11}X_{22})$ and $\|LX\|^2 = \|X\|_F^2 - C_0(X)$ gives a rank-$7$ map (as $C_0$ has eigenvalues $1, 1, -1/2$ on $V$) with $\|L\|_{\mathrm{op}}^2 = 3/2$, $Q = 1 < 3/2$, and $f \equiv 0$.
-\end{enumerate}
-\end{example}
-
-\section{Obstruction to static five-label rules on the four-dimensional Jung ball}\label{sec:static}
-
-\begin{proof}[Proof of Theorem~\ref{thm:static}]
-Rescale $B^4(\sqrt{2/5})$ to the unit ball $B^4$, so diameter $1$ becomes squared distance $5/2$, i.e., $x \cdot y = -1/4$ on $S^3$. Suppose for contradiction that $c \colon S^3 \to \{1,\dots,5\}$ strictly separates every countable compact subset $K \subset S^3$ of diameter $\sqrt{5/2}$. In particular, every threshold pair ($x \cdot y = -1/4$) receives distinct colors, and every inscribed regular $4$-simplex is rainbow.
-
-Since $c$ is nonconstant on the connected sphere $S^3$, it has a point of discontinuity: there exist $x \in S^3$ and a sequence $x_n \to x$ in $S^3$ with $c(x_n) = k \ne c(x)$ for all $n$. Passing to a subsequence, $(x_n - x)/\|x_n - x\| \to t$ for a unit tangent vector $t \in S^2 \subset x^\perp$.
-
-The threshold neighbors of $x$ on $S^3$ are $y(u) = -\frac{1}{4}x + \frac{\sqrt{15}}{4}u$ for $u \in S^2 \subset x^\perp$. If $t \cdot u > 0$, then for all sufficiently large $n$ we have $x_n \cdot y(u) > -1/4$, $x_n \cdot x > -1/4$, and $x_n \cdot x_m > -1/4$. Thus $K = \{x, y(u)\} \cup \{x_n : n \ge N\}$ is a countable compact subset of $S^3$ of exact diameter $\sqrt{5/2}$. If $c(y(u)) = k$, then $\diam(K \cap c^{-1}(k)) \ge \limsup_{n\to\infty}\|x_n - y(u)\| = \sqrt{5/2}$, contradiction. Hence color $k$ is absent from $\{y(u) : u \in S^2,\ t \cdot u > 0\}$. On the other hand, adjoining $x$ to any four points $y(u_1),\dots,y(u_4)$ with $u_i \cdot u_j = -1/3$ ($i \ne j$) forms a regular $4$-simplex, so since $c(x) \ne k$, every inscribed regular tetrahedron in $S^2$ must contain exactly one vertex $u$ with $c(y(u)) = k$.
-
-Set $b = \cos(\pi/5) = (1+\sqrt{5})/4$ and $s = \sqrt{(b - 1/3)/(b + 1)}$. Because $5/7 < b < 1$, we have $2/9 < s^2 < 1/3$. On the latitude circle $t \cdot u = -s$ in $S^2$, choose five equally spaced points $u_0,\dots,u_4$ and join each $u_j$ to $u_{j+2 \bmod 5}$ to form a $5$-cycle (pentagram). Each edge $(u,v)$ has inner product $s^2 - b(1-s^2) = -1/3$. Writing $m = (u+v)/2$ (so $\|m\|^2 = 1/3$) and letting $n \in S^2$ be orthogonal to $u$ and $v$, the two points
+Now \eqref{eq:split} becomes
 \[
-  w_\pm = -m \pm \sqrt{\frac{2}{3}}\,n \in S^2
+ G=E_x+(s-V)U+(z-z_0)(w-r)+\bigl(d_y+z_0(w-r)\bigr).
 \]
-complete $\{u, v\}$ to a regular tetrahedron in $S^2$. Since $t \perp (u - v)$, the projection of $t$ onto $\operatorname{span}(u,v)$ has squared length $(t \cdot m)^2/\|m\|^2 = 3s^2$, so $|t \cdot n| \le \sqrt{1 - 3s^2}$ and
+Every term is nonnegative. By \eqref{eq:deficit} all must vanish,
+so $z=z_0$, forcing $x=x_0$, and \eqref{eq:exception} follows.
+
+In the first cone the core inequality for $y$ now gives
 \[
-  t \cdot w_\pm \ge s - \sqrt{\frac{2}{3}(1 - 3s^2)} > 0
+ V+c_0\|Y\|\le2r\epsilon,\qquad 0\le w-r\le2r\epsilon^2 .
 \]
-because $s^2 > 2/9$. Thus neither $y(w_+)$ nor $y(w_-)$ has color $k$, forcing every edge of the $5$-cycle to contain exactly one vertex colored $k$. This is impossible on an odd cycle.
-\end{proof}
+For diameters in this class along a sequence $\epsilon\downarrow0$,
+\eqref{eq:exception} would give $d_y\to0$, whereas
+\[
+ 1-2d_y=w^2+V^2+\|Y\|^2\longrightarrow r^2<1 .
+\]
+Fix a small positive $\epsilon$ for which the first class has no
+diameter. Enlarge it by all core points with $\|X\|\le\eta$.
+For some $\eta>0$ this preserves strictness, since the enlarged
+compact classes decrease to the first class as $\eta\downarrow0$
+and any sequence of diameter pairs would have a limiting diameter
+there. In each other class keep only points with $\|X\|\ge\eta$.
+These compact classes exclude $x_0$ and therefore every diameter by
+\eqref{eq:exception}. The core remains covered. Adding the two caps
+gives 32 parts and completes the proof.\hfill$\square$
 
-\begin{remark}
-Theorem~\ref{thm:static} rules out any single fixed five-label partition of $B^4(\sqrt{2/5})$ working uniformly across all subsets of diameter $1$; it does not obstruct input-dependent coverings that recenter, rotate, or adapt cuts to the minimum enclosing ball of each set.
-\end{remark}
+\subsection*{Code Availability}
+The companion \texttt{verify\_certificates.py} checks the 240 sign
+and minimum patterns allowed by the lone-sign exclusion, the odd
+axis generators, and all ordered products within each generator list.
+There are $66{,}798$ ambient products and $2{,}380{,}326$ products on
+$8{,}106$ section rays counted across cells, with possible redundancy.
+It also checks the quartic expansion and rational inequalities in the
+three-cap argument. All calculations use integers or exact fractions.
+The coverage and boundary arguments, estimates for real parameters,
+rotation, limits and compactness arguments are proved in the text.
 
-\begin{thebibliography}{19}
+\subsection*{Use of computational tools}
+Generative AI assisted with the search for the section, development
+and checking of the proofs, preparation of the manuscript and writing
+of the verification code.
 
-\bibitem{AguiarArdila2023}
-M.~Aguiar and F.~Ardila,
-\emph{Hopf monoids and generalized permutahedra},
-Mem.\ Amer.\ Math.\ Soc.\ \textbf{289} (2023), no.~1437; arXiv:1709.07504.
+\begin{thebibliography}{9}
 
-\bibitem{ABPR2026}
-A.~Arman, A.~Bondarenko, A.~Prymak, and D.~Radchenko,
-\emph{Every set in $\R^4$ of diameter $1$ can be partitioned into $7$ subsets of smaller diameter},
-arXiv:2610.39078 (2026).
+\bibitem{Arman}
+Andrii Arman, Andriy Bondarenko, Andriy Prymak, and Danylo Radchenko,
+\emph{Borsuk number in four dimensions is at most seven},
+\href{https://arxiv.org/abs/2610.39078}{arXiv:2610.39078} (2026).
 
-\bibitem{BKM2021}
-R.~G.~Bettiol, M.~Kummer, and R.~A.~E.~Mendes,
-\emph{Convex algebraic geometry of curvature operators},
-SIAM J.\ Appl.\ Algebra Geom.\ \textbf{5} (2021), 200--228; arXiv:1908.03713.
-
-\bibitem{Bondarenko2014}
-A.~Bondarenko,
-\emph{On Borsuk's conjecture for two-distance sets},
-Discrete Comput.\ Geom.\ \textbf{51} (2014), 509--515; arXiv:1305.2584.
-
-\bibitem{Borsuk1933}
-K.~Borsuk,
+\bibitem{Borsuk}
+Karol Borsuk,
 \emph{Drei S\"atze \"uber die $n$-dimensionale euklidische Sph\"are},
-Fund.\ Math.\ \textbf{20} (1933), 177--190.
+Fund. Math. \textbf{20} (1933), 177--190.
+\href{https://doi.org/10.4064/fm-20-1-177-190}{doi:10.4064/fm-20-1-177-190}.
 
-\bibitem{Chalmers2026}
-S.~Chalmers,
-\emph{A six-part Borsuk partition in dimension four},
-arXiv:2611.17375 (2026).
+\bibitem{Chalmers}
+Logan R. Chalmers,
+\emph{The four-dimensional Borsuk number is five or six},
+\href{https://arxiv.org/abs/2611.17375}{arXiv:2611.17375} (2026).
 
-\bibitem{Cheng2026}
-L.~Cheng,
-\emph{Small-radius five-partitions in four-dimensional Borsuk's problem},
-preprint (2026), \url{https://github.com/LetianCheng-Math/borsuk-four-small-radius}.
+\bibitem{Cheng}
+Letian Cheng,
+\emph{Five-part Borsuk partitions at small radius in four dimensions},
+\href{https://github.com/LetianCheng-Math/borsuk-four-small-radius/blob/88c2cbfaf0fbb8ae26cce6306d86cb6b75b77ffd/paper.tex}{preprint,
+December~17, 2026, commit \texttt{88c2cbfaf0fb}}.
 
-\bibitem{JenrichBrouwer2014}
-T.~Jenrich and A.~E.~Brouwer,
-\emph{A $64$-dimensional counterexample to Borsuk's conjecture},
-Electron.\ J.\ Combin.\ \textbf{21} (2014), no.~4, Paper~4.29.
-
-\bibitem{KahnKalai1993}
-J.~Kahn and G.~Kalai,
-\emph{A counterexample to Borsuk's conjecture},
-Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{29} (1993), 60--62; arXiv:math/9307229.
-
-\bibitem{Lassak1982}
-M.~Lassak,
-\emph{An estimate concerning Borsuk partition problem},
-Bull.\ Acad.\ Polon.\ Sci.\ S\'er.\ Sci.\ Math.\ \textbf{30} (1982), 449--451.
-
-\bibitem{NerimoZ2026}
+\bibitem{NerimoZ}
 NerimoZ,
-\emph{Two-contact Borsuk partitions in dimensions five through eight},
-Zenodo record 25151627 (December 2026), \url{https://zenodo.org/records/25151627}.
+\emph{Two contacts and Borsuk upper bounds in dimensions five through eight},
+December~13, 2026.
+\href{https://github.com/NerimoZ/borsuk-two-contacts/blob/600b85e3ec883ebe7966b2624caccee198c6cb90/two_contacts.tex}{\texttt{NerimoZ/borsuk-two-contacts},
+commit \texttt{600b85e3ec88}}.
+\href{https://doi.org/10.5281/zenodo.25151627}{doi:10.5281/zenodo.25151627}.
 
-\bibitem{OpenAI2026}
-OpenAI,
-\emph{A nine-dimensional counterexample to Borsuk's covering assertion},
-preprint (September 2026), \url{https://github.com/openai/math}.
+\bibitem{Petkov}
+Samuil Petkov,
+\emph{Quantitative Borsuk Partitions in Dimensions Six and Eight via
+Contact-Point Covariance},
+\href{https://hexagonmath.org/pdf/2612.02355v1}{Hexagon 2612.02355v1},
+December~14, 2026.
 
-\bibitem{Petkov2026}
-I.~Petkov,
-\emph{Explicit Borsuk contractions in dimensions six and eight},
-Hexagon preprint 2612.02355v1 (December 2026).
+\bibitem{Pullagurla}
+Aditya Reddy Pullagurla,
+\emph{Explicit upper bounds for Borsuk numbers: $b(6)\le28$,
+$b(11)\le551$, $b(12)\le1105$, $b(13)\le2137$, and $b(n)$ for
+$14\le n\le24$}, version~2, December~6, 2026.
+\href{https://doi.org/10.5281/zenodo.24877819}{doi:10.5281/zenodo.24877819}.
 
-\bibitem{Postnikov2009}
-A.~Postnikov,
-\emph{Permutohedra, associahedra, and beyond},
-Int.\ Math.\ Res.\ Not.\ IMRN (2009), no.~6, 1026--1106.
+\bibitem{Tolmachev}
+Alexander Tolmachev,
+\emph{Novel upper bounds for Borsuk numbers from contact points and
+spherical partitions},
+\href{https://arxiv.org/abs/2611.16775}{arXiv:2611.16775} (2026).
 
-\bibitem{Pullagurla2026}
-S.~Pullagurla,
-\emph{Upper bounds for Borsuk's problem in dimension six and higher},
-Zenodo record 24877819 (December 2026).
-
-\bibitem{Tolmachev2026}
-N.~Tolmachev,
-\emph{Improved upper bounds for Borsuk's problem in low dimensions},
-arXiv:2611.16775 (2026).
-
-\bibitem{Xiang2026}
-Y.~Xiang,
-\emph{Five-part Borsuk covers in four dimensions away from the intermediate radius window},
-Hexagon preprint 2612.02070v1 (December 2026).
+\bibitem{Xiang}
+Chucheng Xiang,
+\emph{Five-part Borsuk partitions in four dimensions at small and large
+circumradius},
+\href{https://hexagonmath.org/pdf/2612.02070v1}{Hexagon 2612.02070v1},
+December~14, 2026.
 
 \end{thebibliography}
 

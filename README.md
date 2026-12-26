@@ -12,7 +12,7 @@ Nanjing Tech University, Nanjing 211816, China
 
 [Preprint (PDF)](main.pdf) · [LaTeX source](main.tex) · [Exact checks](verify_certificates.py) · [Citation](CITATION.cff)
 
-Manuscript dated December 18, 2026 · MSC 2020 52A20, 52C17
+Manuscript dated December 18, 2026 (revised December 26, 2026) · MSC 2020 52A20, 52C17
 
 ## Result
 
@@ -21,6 +21,8 @@ Let $N_m$ be the least number of closed sets covering the unit sphere $S^{m-1}$ 
 Every bounded set $K\subset\mathbb R^7$ of positive diameter $D$ admits a partition into at most **33 parts** of diameter strictly less than $D$. **32 parts** suffice if two points of the closure of $K$ on the minimum enclosing sphere are at distance $D$.
 
 The comparison is with [NerimoZ, December 13, 2026, §§1–6](https://github.com/NerimoZ/borsuk-two-contacts/blob/600b85e3ec883ebe7966b2624caccee198c6cb90/two_contacts.tex). That paper gives 35 and 34 parts using 32 orthants. It supplies the parity assignment, generator argument and two-contact method, including the rotation and tilt. Appendix A gives the full reduction for the 30 section cones.
+
+*Subsequent improvement:* [Chen Zhisui (December 21, 2026, Hexagon 2612.05638v1)](https://hexagonmath.org/2612.05638v1) subsequently proved $N_5\le 28$ and $b(7)\le 30$. This repository records our earlier bounds.
 
 ## Reproduce the checks
 
